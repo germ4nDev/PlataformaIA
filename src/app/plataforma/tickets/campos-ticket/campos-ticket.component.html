@@ -1,0 +1,147 @@
+<div class="row campos-ticket" [class.campos-ticket--usuario]="modo === 'usuario'">
+    @if (muestraAplicacion) {
+    <div class="col-12" [class.col-md-6]="modo === 'admin'">
+        <div class="form-group">
+            <label class="form-control-label" for="codigoAplicacion">{{ 'COMMON.APPLICATION' | translate }}</label>
+            <select class="form-control form-select" name="codigoAplicacion" id="codigoAplicacion"
+                [ngClass]="{ 'is-invalid': !codigoAplicacion.valid && (codigoAplicacion.dirty || codigoAplicacion.touched || isSubmit) }"
+                #codigoAplicacion="ngModel" required [(ngModel)]="registro.codigoAplicacion" (ngModelChange)="onAplicacionChange()">
+                <option value="" disabled>{{ 'COMMON.SELECT_APPLICATION_2' | translate }}</option>
+                @for (app of aplicaciones; track app.codigoAplicacion) {
+                <option [value]="app.codigoAplicacion">{{ app.nombreAplicacion }}</option>
+                }
+            </select>
+            @if (!codigoAplicacion.valid && (codigoAplicacion.dirty || codigoAplicacion.touched || isSubmit)) {
+            <label class="error jquery-validation-error small form-text invalid-feedback">
+                {{ 'COMMON.SELECT_APPLICATION_FIELD_REQUIRED_2' | translate }}
+            </label>
+            }
+        </div>
+    </div>
+    }
+    @if (modo === 'admin') {
+    <div class="col-12 col-md-6">
+        <div class="form-group">
+            <label class="form-control-label" for="codigoSuite">{{ 'COMMON.SUITE' | translate }}</label>
+            <select class="form-control form-select" name="codigoSuite" id="codigoSuite"
+                [ngClass]="{ 'is-invalid': !codigoSuite.valid && (codigoSuite.dirty || codigoSuite.touched || isSubmit) }"
+                #codigoSuite="ngModel" required [(ngModel)]="registro.codigoSuite" (ngModelChange)="onSuiteChange()">
+                <option value="">{{ 'COMMON.SELECT_SUITE_2' | translate }}</option>
+                @for (sui of suites; track sui.codigoSuite) {
+                <option [value]="sui.codigoSuite">{{ sui.nombreSuite }}</option>
+                }
+            </select>
+            @if (!codigoSuite.valid && (codigoSuite.dirty || codigoSuite.touched || isSubmit)) {
+            <label class="error jquery-validation-error small form-text invalid-feedback">
+                {{ 'COMMON.SELECT_SUITE_FIELD_REQUIRED' | translate }}
+            </label>
+            }
+        </div>
+    </div>
+    }
+    <div class="col-12" [class.col-md-6]="modo === 'admin'">
+        <div class="form-group">
+            <label class="form-control-label" for="codigoModulo">{{ 'TICKETS.MODULE' | translate }}</label>
+            <select class="form-control form-select" name="codigoModulo" id="codigoModulo"
+                [ngClass]="{ 'is-invalid': !codigoModulo.valid && (codigoModulo.dirty || codigoModulo.touched || isSubmit) }"
+                #codigoModulo="ngModel" required [(ngModel)]="registro.codigoModulo" (ngModelChange)="onModuloChange()">
+                <option value="">{{ 'TICKETS.CAMPOS_TICKET.SELECT_MODULE' | translate }}</option>
+                @for (mod of modulos; track mod.codigoModulo) {
+                <option [value]="mod.codigoModulo">{{ mod.nombreModulo }}</option>
+                }
+            </select>
+            @if (!codigoModulo.valid && (codigoModulo.dirty || codigoModulo.touched || isSubmit)) {
+            <label class="error jquery-validation-error small form-text invalid-feedback">
+                {{ 'TICKETS.CAMPOS_TICKET.SELECT_MODULE_FIELD_REQUIRED' | translate }}
+            </label>
+            }
+        </div>
+    </div>
+    <div class="col-12" [class.col-md-6]="modo === 'admin'">
+        <div class="form-group">
+            <label class="form-control-label" for="codigoClase">{{ 'TICKETS.CAMPOS_TICKET.TICKET_CLASS' | translate }}</label>
+            <select class="form-control form-select" name="codigoClase" id="codigoClase"
+                [ngClass]="{ 'is-invalid': !codigoClase.valid && (codigoClase.dirty || codigoClase.touched || isSubmit) }"
+                #codigoClase="ngModel" required [(ngModel)]="registro.codigoClase">
+                <option value="">{{ 'TICKETS.CAMPOS_TICKET.SELECT_TICKET_CLASS' | translate }}</option>
+                @for (cla of clasesTicket; track cla.codigoClase) {
+                <option [value]="cla.codigoClase">{{ cla.claseTicket }}</option>
+                }
+            </select>
+            @if (!codigoClase.valid && (codigoClase.dirty || codigoClase.touched || isSubmit)) {
+            <label class="error jquery-validation-error small form-text invalid-feedback">
+                {{ 'TICKETS.CAMPOS_TICKET.SELECT_TICKET_CLASS_FIELD_REQUIRED' | translate }}
+            </label>
+            }
+        </div>
+    </div>
+    <div class="col-12" [class.col-md-6]="modo === 'admin'">
+        <div class="form-group">
+            <label class="form-control-label" for="prioridad">{{ 'TICKETS.PRIORITY' | translate }}</label>
+            <select class="form-control form-select" name="prioridad" id="prioridad"
+                [ngClass]="{ 'is-invalid': !prioridad.valid && (prioridad.dirty || prioridad.touched || isSubmit) }"
+                #prioridad="ngModel" required [(ngModel)]="registro.prioridad" (ngModelChange)="onPrioridadChange()">
+                <option value="">{{ 'TICKETS.CAMPOS_TICKET.SELECT_PRIORITY' | translate }}</option>
+                @for (pri of prioridades; track pri.prioridad) {
+                <option [value]="pri.prioridad">{{ pri.llave | translate }}</option>
+                }
+            </select>
+            @if (!prioridad.valid && (prioridad.dirty || prioridad.touched || isSubmit)) {
+            <label class="error jquery-validation-error small form-text invalid-feedback">
+                {{ 'TICKETS.CAMPOS_TICKET.SELECT_PRIORITY_FIELD_REQUIRED' | translate }}
+            </label>
+            }
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="form-group">
+            <label class="form-control-label" for="nombreTicket">{{ 'TICKETS.TICKET_NAME' | translate }}</label>
+            <input class="form-control form-input" id="nombreTicket" name="nombreTicket" type="text" maxlength="100"
+                [placeholder]="'TICKETS.CAMPOS_TICKET.ENTER_TICKET_NAME' | translate"
+                [ngClass]="{ 'is-invalid': !nombreTicket.valid && (nombreTicket.dirty || nombreTicket.touched || isSubmit) }"
+                #nombreTicket="ngModel" required [(ngModel)]="registro.nombreTicket" />
+            @if (!nombreTicket.valid && (nombreTicket.dirty || nombreTicket.touched || isSubmit)) {
+            <label class="error jquery-validation-error small form-text invalid-feedback">
+                {{ 'COMMON.ENTER_NAME_FIELD_REQUIRED' | translate }}
+            </label>
+            }
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="form-group">
+            <label class="form-label">{{ 'TICKETS.TICKET_DESCRIPTION' | translate }}</label>
+            <app-text-editor [toolbarType]="tipoEditorTexto" [contentHtml]="registro.descripcionTicket ?? ''"
+                (contentHtmlChange)="actualizarDescripcion($event)" name="descripcionTicket"
+                [(ngModel)]="registro.descripcionTicket"
+                [ngClass]="{ 'is-invalid': !descripcionTicket.valid && (descripcionTicket.dirty || descripcionTicket.touched || isSubmit) }"
+                #descripcionTicket="ngModel" required rows="5">
+            </app-text-editor>
+            @if (!descripcionTicket.valid && (descripcionTicket.dirty || descripcionTicket.touched || isSubmit)) {
+            <label class="error jquery-validation-error small form-text invalid-feedback">
+                {{ 'TICKETS.CAMPOS_TICKET.ENTER_DESCRIPTION_FIELD_REQUIRED' | translate }}
+            </label>
+            }
+        </div>
+    </div>
+    <div class="col-12" [class.col-md-6]="modo === 'admin'">
+        <div class="form-group">
+            <label class="form-label">{{ 'COMMON.IMAGE' | translate }}</label>
+            <div class="captura-ticket">
+                @if (vistaCaptura) {
+                <div class="captura-ticket__vista">
+                    <img [src]="vistaCaptura" class="avatar-preview" [alt]="'COMMON.IMAGE' | translate" />
+                    <button type="button" class="captura-ticket__quitar" [title]="'COMMON.CLOSE' | translate"
+                        [attr.aria-label]="'COMMON.CLOSE' | translate" (click)="quitarCaptura()">
+                        <i class="feather icon-x"></i>
+                    </button>
+                </div>
+                }
+                <input type="file" #fileInput style="display: none" accept="image/*" (change)="onArchivo($event)" />
+                <button type="button" class="btn btn-primary btn-NuevoRegistro btn-animacion m-0" [disabled]="subiendo"
+                    (click)="fileInput.click()">
+                    <i class="feather icon-upload me-2"></i>{{ 'TICKETS.CAMPOS_TICKET.SELECT_IMAGE' | translate }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

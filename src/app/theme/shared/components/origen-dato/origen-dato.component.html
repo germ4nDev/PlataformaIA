@@ -13,7 +13,7 @@
       <span>{{ 'SHARED.ORIGEN_DATO.UPDATED_P0' | translate: { p0: (o.generadoEn | date: 'dd/MM HH:mm' : '-0500') } }}</span>
     }
     @if (o.simulado) {
-      <span class="marca marca-simulado">{{ 'SHARED.ORIGEN_DATO.SIMULATED_DATA' | translate }}</span>
+      <span class="marca marca-simulado">{{ 'COMMON.SIMULATED_DATA' | translate }}</span>
     }
     @if (o.esRespaldo) {
       <span class="marca marca-respaldo">{{ 'SHARED.ORIGEN_DATO.FALLBACK_VALUES' | translate }}</span>

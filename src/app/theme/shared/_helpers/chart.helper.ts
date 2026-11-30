@@ -34,6 +34,12 @@ export interface IOpcionesBarraPorttos {
     esStacked?: boolean
 }
 
+/**
+ * CC-335: papel de una línea. 'serie' (por defecto) toma el color de la paleta por su orden entre las series (el color sigue a la
+ * serie, no a su posición entre referencias); 'referencia' (línea base), 'meta' y 'proyeccion' tienen color y trazo propios del tema.
+ */
+export type RolLineaPorttos = 'serie' | 'referencia' | 'meta' | 'proyeccion';
+
 export interface IOpcionesLineaPorttos {
     labels: string[];
     datasets: Array<{
@@ -41,10 +47,26 @@ export interface IOpcionesLineaPorttos {
         data: number[];
         color?: string;
         relleno?: boolean;
+        rol?: RolLineaPorttos;
     }>;
     unidad?: string;
     isEnfoque?: boolean;
 }
+
+/** Trazo de cada papel (el color sale de --chart-referencia / --chart-meta / --chart-proyeccion del tema). */
+const ESTILO_ROL: Readonly<Record<Exclude<RolLineaPorttos, 'serie'>, { variable: string; respaldo: string; trazo: number[]; ancho: number }>> = {
+    referencia: { variable: '--chart-referencia', respaldo: '#75746f', trazo: [6, 4], ancho: 1.5 },
+    meta: { variable: '--chart-meta', respaldo: '#0ca30c', trazo: [2, 3], ancho: 1.5 },
+    proyeccion: { variable: '--chart-proyeccion', respaldo: '#6250d6', trazo: [6, 4], ancho: 2 },
+};
+
+/** Un punto se dibuja solo si está aislado (sin vecinos con dato): si no, quedaría invisible entre huecos. */
+const puntoAislado = (datos: Array<number | null | undefined>, i: number): boolean => {
+    const v = datos[i];
+    if (v === null || v === undefined) return false;
+    const vacio = (x: unknown) => x === null || x === undefined;
+    return vacio(datos[i - 1]) && vacio(datos[i + 1]);
+};
 
 export class PorttosChartHelper {
     private static observadorIniciado: boolean = false;
@@ -340,8 +362,10 @@ export class PorttosChartHelper {
                     backgroundColor: ds.color || paleta[idx % paleta.length],
                     borderRadius: barRadius,
                     barPercentage: 0.65,
-                    categoryPercentage: 0.72
-                }))
+                    categoryPercentage: 0.72,
+                    // CC-335: sin color propio se repinta con la paleta del tema al cambiar de tema
+                    porttosSlot: ds.color ? -1 : idx
+                } as any))
             },
             options: {
                 responsive: true,
@@ -351,6 +375,7 @@ export class PorttosChartHelper {
                     ? { mode: 'index', intersect: false }
                     : { mode: 'nearest', intersect: true },
                 plugins: {
+                    colors: { enabled: false },   // CC-335: los colores son del tema, nunca del colorizador de Chart.js
                     legend: {
                         display: mostrarLeyenda && datasets.length > 1,
                         position: 'top',
@@ -513,47 +538,91 @@ export class PorttosChartHelper {
             isEnfoque ? 13 : 11
         );
         const lineTension = PorttosChartHelper.cssNum('--chart-line-tension', 0.35);
-        const lineWidth = PorttosChartHelper.cssNum('--chart-line-width', 2.5);
+        const lineWidth = PorttosChartHelper.cssNum('--chart-line-width', 2);
+        const superficie = PorttosChartHelper.cssVar('--card-background', '#ffffff', '--widget-background');
 
+        // CC-335: el color de la serie va también a sus puntos y a la leyenda (antes la leyenda y los puntos salían con otra
+        // paleta); las referencias se distinguen por el trazo además del color (nunca solo por color)
+        let slot = 0;
         const config: ChartConfiguration<'line'> = {
             type: 'line',
             data: {
                 labels,
-                datasets: datasets.map((ds, idx) => {
-                    const colorBase = ds.color || paleta[idx % paleta.length];
+                datasets: datasets.map((ds) => {
+                    const rol: RolLineaPorttos = ds.rol || 'serie';
+                    const estilo = rol === 'serie' ? null : ESTILO_ROL[rol];
+                    const slotSerie = rol === 'serie' ? slot++ : -1;
+                    const colorBase = estilo
+                        ? (ds.color || PorttosChartHelper.cssVar(estilo.variable, estilo.respaldo))
+                        : (ds.color || paleta[slotSerie % paleta.length]);
+                    const datos = ds.data as Array<number | null>;
+                    // El relleno solo en series continuas: con huecos se pinta en bandas sueltas
+                    const conDato = datos.map((v, i) => (v === null || v === undefined ? -1 : i)).filter((i) => i >= 0);
+                    const continua = conDato.length > 1 && conDato[conDato.length - 1] - conDato[0] + 1 === conDato.length;
+                    ds = { ...ds, relleno: Boolean(ds.relleno) && continua };
                     return {
                         label: ds.label,
                         data: ds.data,
                         borderColor: colorBase,
-                        backgroundColor: ds.relleno
-                            ? PorttosChartHelper.aplicarOpacidad(colorBase, 0.15)
-                            : colorBase,
-                        fill: Boolean(ds.relleno),
-                        tension: lineTension,
-                        borderWidth: lineWidth,
-                        pointRadius: 3,
-                        pointHoverRadius: 5
-                    };
+                        backgroundColor: ds.relleno ? PorttosChartHelper.aplicarOpacidad(colorBase, 0.1) : colorBase,
+                        fill: Boolean(ds.relleno) && !estilo ? 'origin' : false,
+                        tension: estilo ? 0 : lineTension,
+                        // Monótona: suaviza sin pasarse de los valores reales (la curva libre inventaba picos sobre el dato)
+                        cubicInterpolationMode: 'monotone',
+                        borderWidth: estilo ? estilo.ancho : lineWidth,
+                        borderDash: estilo ? estilo.trazo : [],
+                        borderCapStyle: 'round',
+                        borderJoinStyle: 'round',
+                        spanGaps: false,
+                        pointBackgroundColor: colorBase,
+                        pointBorderColor: superficie,
+                        pointBorderWidth: 1.5,
+                        pointHoverBackgroundColor: colorBase,
+                        pointHoverBorderColor: superficie,
+                        pointRadius: estilo ? 0 : (c: any) => (puntoAislado(datos, c.dataIndex) ? 3.5 : 0),
+                        pointHoverRadius: estilo ? 0 : 4.5,
+                        pointHitRadius: 10,
+                        // Para repintar al cambiar de tema (actualizarTemaEnGraficasActivas)
+                        porttosRol: rol,
+                        porttosSlot: slotSerie,
+                        porttosColorFijo: ds.color || null,
+                        porttosRelleno: Boolean(ds.relleno)
+                    } as any;
                 })
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
                 plugins: {
+                    // El colorizador automático de Chart.js no debe tocar nada: los colores son del tema
+                    colors: { enabled: false },
                     legend: {
                         display: datasets.length > 1,
                         position: 'top',
                         labels: {
                             color: axisTextColor,
-                            boxWidth: 10,
                             usePointStyle: true,
-                            font: { family: fontFamily, size: legendSize, weight: 'bold' }
+                            pointStyle: 'line',
+                            pointStyleWidth: 18,
+                            boxHeight: 8,
+                            padding: 10,
+                            font: { family: fontFamily, size: legendSize, weight: 'normal' },
+                            // La marca de la leyenda es un tramo de la línea: su color y su trazo (Chart.js tomaría el borde del punto)
+                            generateLabels: (chart: any) => Chart.defaults.plugins.legend.labels.generateLabels(chart).map((l: any) => {
+                                const d: any = chart.data.datasets[l.datasetIndex] || {};
+                                return { ...l, strokeStyle: d.borderColor, fillStyle: d.borderColor, lineWidth: 2.5, lineDash: d.borderDash || [], pointStyle: 'line' };
+                            })
                         }
                     },
-                    tooltip: PorttosChartHelper.obtenerTooltipBase((context) => {
-                        const sufijo = unidad ? ` ${unidad}` : '';
-                        return ` ${context.dataset.label}: ${Number(context.parsed.y || 0).toLocaleString('es-CO')}${sufijo}`;
-                    })
+                    tooltip: {
+                        ...PorttosChartHelper.obtenerTooltipBase((context) => {
+                            const sufijo = unidad ? ` ${unidad}` : '';
+                            return ` ${context.dataset.label}: ${Number(context.parsed.y).toLocaleString('es-CO')}${sufijo}`;
+                        }),
+                        // Sin dato no se muestra (antes salía «0»)
+                        filter: (item: any) => item.parsed?.y !== null && item.parsed?.y !== undefined
+                    } as any
                 },
                 scales: {
                     x: {
@@ -566,11 +635,13 @@ export class PorttosChartHelper {
                     },
                     y: {
                         beginAtZero: true,
+                        grace: '8%',   // CC-335: un valor en el máximo no queda pegado (ni cortado) en el borde
                         grid: { color: gridColor },
                         border: { display: false },
                         ticks: {
                             color: axisTextColor,
-                            font: { family: fontFamily, size: tickSize }
+                            font: { family: fontFamily, size: tickSize },
+                            maxTicksLimit: 6
                         }
                     }
                 }
@@ -619,9 +690,31 @@ export class PorttosChartHelper {
         );
 
         const instancias = Object.values(Chart.instances || {});
+        // CC-335: las series también cambian de color con el tema (la paleta y los colores de rol son distintos en claro y oscuro)
+        const paleta = PorttosChartHelper.PALETA_DEFAULT;
+        const superficie = PorttosChartHelper.cssVar('--card-background', '#ffffff', '--widget-background');
 
         instancias.forEach((chart: Chart) => {
             if (!chart || !chart.options) return;
+
+            (chart.data?.datasets || []).forEach((ds: any) => {
+                const rol = ds.porttosRol as RolLineaPorttos | undefined;
+                const slotDs = typeof ds.porttosSlot === 'number' ? ds.porttosSlot : -1;
+                if (rol) {
+                    // Línea: serie de la paleta o color de su papel; un color fijo del widget se respeta
+                    const estilo = rol === 'serie' ? null : ESTILO_ROL[rol];
+                    const color = ds.porttosColorFijo
+                        || (estilo ? PorttosChartHelper.cssVar(estilo.variable, estilo.respaldo) : paleta[Math.max(0, slotDs) % paleta.length]);
+                    ds.borderColor = color;
+                    ds.backgroundColor = ds.porttosRelleno ? PorttosChartHelper.aplicarOpacidad(color, 0.1) : color;
+                    ds.pointBackgroundColor = color;
+                    ds.pointHoverBackgroundColor = color;
+                    ds.pointBorderColor = superficie;
+                    ds.pointHoverBorderColor = superficie;
+                } else if (slotDs >= 0) {
+                    ds.backgroundColor = paleta[slotDs % paleta.length];   // barra sin color propio
+                }
+            });
 
             const scales = chart.options.scales as any;
             if (scales?.x) {

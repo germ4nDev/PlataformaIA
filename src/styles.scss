@@ -72,6 +72,10 @@
     --color-fin-gradiente: #ffffff;
     --card-background: #ffffff;
     --card-select-background: #d4d4d4;
+    --card-warning: #f8ea9a;
+    --card-danger: #ff9090;
+    --card-success: #90ff99;
+    --card-info: #90a1ff;
     --skeleton-background: rgba(255, 255, 255, 0.05);
     --skeleton-shine: rgba(255, 255, 255, 0.08);
     --app-dashboard-bg: #e4e3e3;
@@ -154,7 +158,7 @@
     --chart-dona-spacing: 3px;
     --chart-dona-radius: 4px;
     --chart-line-tension: 0.35;
-    --chart-line-width: 2.5px;
+    --chart-line-width: 2px;
 
     /* Ejes, Grillas y Tooltips conectados a tus variables de Widgets */
     --chart-axis-text-color: var(--widget-subtitle);
@@ -166,15 +170,19 @@
     --chart-tooltip-radius: 6px;
     --chart-tooltip-padding: 10px;
 
-    /* Paleta de Series (Usa tus colores primarios y de gauge) */
-    --chart-color-1: var(--gauge-needle-color);
-    --chart-color-2: #10b981;
-    --chart-color-3: #f59e0b;
-    --chart-color-4: #8b5cf6;
-    --chart-color-5: #ec4899;
-    --chart-color-6: var(--primary-color);
-    --chart-color-7: #14b8a6;
-    --chart-color-8: #ef4444;
+    /* Paleta de series (CC-335): validada con el validador de paletas (banda de claridad, croma, daltonismo y contraste)
+       contra el fondo de este tema; el orden es parte de la validación. Rol: referencia (línea base), meta y proyección */
+    --chart-color-1: #2a78d6;
+    --chart-color-2: #eb6834;
+    --chart-color-3: #1baf7a;
+    --chart-color-4: #eda100;
+    --chart-color-5: #e87ba4;
+    --chart-color-6: #008300;
+    --chart-color-7: #6250d6;
+    --chart-color-8: #e34948;
+    --chart-referencia: #75746f;
+    --chart-meta: #0ca30c;
+    --chart-proyeccion: #6250d6;
 
     /* Semáforos Operativos (ETA vs ATA / Saturación) */
     --chart-semaforo-ok: var(--gauge-needle-color);
@@ -191,6 +199,12 @@ body.dark-theme {
     --header-color: #292828;
     --card-background: #222222;
     --card-select-background: #3f3f3f;
+
+    --card-warning: #c7b239;
+    --card-danger: #da5555;
+    --card-success: #28a032;
+    --card-info: #4759be;
+
     --skeleton-background: rgba(255, 255, 255, 0.05);
     --skeleton-shine: rgba(255, 255, 255, 0.08);
     --app-dashboard-bg: #0e0e0e;
@@ -271,7 +285,7 @@ body.dark-theme {
     --chart-dona-spacing: 3px;
     --chart-dona-radius: 4px;
     --chart-line-tension: 0.35;
-    --chart-line-width: 2.5px;
+    --chart-line-width: 2px;
 
     /* Ejes, Grillas y Tooltips conectados a tus variables de Widgets */
     --chart-axis-text-color: var(--widget-subtitle);
@@ -283,19 +297,22 @@ body.dark-theme {
     --chart-tooltip-radius: 6px;
     --chart-tooltip-padding: 10px;
 
-    /* Paleta de Series (Usa tus colores primarios y de gauge) */
-    --chart-color-1: var(--gauge-needle-color);
-    --chart-color-2: #10b981;
-    --chart-color-3: #f59e0b;
-    --chart-color-4: #8b5cf6;
-    --chart-color-5: #ec4899;
-    --chart-color-6: var(--primary-color);
-    --chart-color-7: #14b8a6;
-    --chart-color-8: #ef4444;
+    /* Paleta de series (CC-335): validada con el validador de paletas (banda de claridad, croma, daltonismo y contraste)
+       contra el fondo de este tema; el orden es parte de la validación. Rol: referencia (línea base), meta y proyección */
+    --chart-color-1: #3987e5;
+    --chart-color-2: #d95926;
+    --chart-color-3: #199e70;
+    --chart-color-4: #c98500;
+    --chart-color-5: #d55181;
+    --chart-color-6: #0ca30c;
+    --chart-color-7: #9085e9;
+    --chart-color-8: #e66767;
+    --chart-referencia: #9b9a94;
+    --chart-meta: #0ca30c;
+    --chart-proyeccion: #9085e9;
 
     /* Semáforos Operativos (ETA vs ATA / Saturación) */
     --chart-grid-line-color: rgba(94, 94, 94, 0.06);
-    --chart-color-1: #00d4ff;
     --chart-semaforo-ok: #00d4ff;
 }
 
@@ -775,6 +792,33 @@ html {
         &:hover {
             background-color: var(--app-navbar-color) !important;
             color: var(--app-iconos-color) !important;
+            border: 1px solid var(--app-iconos-color) !important;
+            cursor: pointer;
+        }
+
+        &:active {
+            transform: scale(0.95) !important;
+        }
+    }
+
+    &.btn-NuevoRegistro-sm {
+        flex: 0 0 auto;
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 8px;
+        font-size: 11px;
+        line-height: 18px;
+        background-color: var(--app-btn-inactive) !important;
+        color: var(--app-btn-secondary-texto) !important;
+        border: 1px solid var(--app-navbar-color) !important;
+        border-radius: 5px !important;
+        transition: all 0.6s ease !important;
+
+        &:hover {
+            background-color: var(--app-navbar-color) !important;
+            color: var(--app-iconos-color) !important;
+            border: 1px solid var(--app-iconos-color) !important;
             cursor: pointer;
         }
 
@@ -1765,6 +1809,22 @@ hr.detail-separator {
 .card {
     background-color: var(--card-background);
     border-color: var(--border-color);
+
+    .card-warning {
+        background-color: var(--card-warning);
+    }
+
+    .card-danger {
+        background-color: var(--card-danger);
+    }
+
+    .card-success {
+        background-color: var(--card-success);
+    }
+
+    .card-info {
+        background-color: var(--card-info);
+    }
 }
 
 .card-header h5 {
@@ -2391,6 +2451,16 @@ gridster-item {
     box-sizing: border-box;
 }
 
+/* CC-334 (usuario 2026-11-29): en el teléfono la vista ampliada usa casi toda la pantalla (sin rellenos sumados) */
+.PORTTOS-backdrop-blur.telefono {
+    padding: 8px;
+
+    .PORTTOS-modal-lg {
+        width: 100%;
+        height: 100%;
+    }
+}
+
 /* El panel gigante donde vive el widget */
 .PORTTOS-modal-lg {
     width: 90%;
@@ -2880,4 +2950,9 @@ body.dark-theme {
         color: var(--text-color);
         border-color: var(--text-subtitle-color);
     }
+}
+
+// CC-337: con el panel «Enviar ticket» abierto (sobre el encabezado de Porttos, capa 9999) los avisos de SweetAlert van encima.
+body.panel-ticket-abierto .swal2-container {
+    z-index: 10100;
 }

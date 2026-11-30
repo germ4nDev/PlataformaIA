@@ -22,7 +22,7 @@
           <div class="d-flex flex-column pe-3">
             <h4 class="titulo-formulario">
               @if (!modoEdicion) {
-                <span>{{ 'ACTIVIDADES.ACTIVIDADES_ROLES.GESTION.NEW_ROLE_ACTIVITY' | translate }}</span>
+                <span>{{ 'ACTIVIDADES.ACTIVIDADES_ROLES.NEW_ROLE_ACTIVITY' | translate }}</span>
               }
               @if (modoEdicion) {
                 <span>{{ 'ACTIVIDADES.ACTIVIDADES_ROLES.GESTION.EDIT_ROLE_ACTIVITY' | translate }}</span>
@@ -91,7 +91,7 @@
                     <span class="titulo-container">{{ paque.nombreRole }}</span>
                     <span
                       class="subtitulo-container"
-                      [innerHTML]="paque.descripcionRole || 'Habilita este role para ejecutar la actividad.'"
+                      [innerHTML]="paque.descripcionRole || ('COMMON.ENABLE_THIS_ROLE_TO_RUN_ACTIVITY' | translate)"
                     >
                     </span>
                   </div>

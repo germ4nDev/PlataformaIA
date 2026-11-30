@@ -66,12 +66,11 @@
         <!-- CC-215: idiomas activos del maestro sin archivo: se crean traducidos por la IA (aviso compartido con el editor del portal) -->
         <app-aviso-idiomas (cambio)="cargar()"></app-aviso-idiomas>
         @if (sinSembrar.length) {
-        <div class="alert alert-warning d-flex align-items-center gap-2 flex-wrap">
+        <div class="card card-warning d-flex align-items-center gap-2 flex-wrap">
             <span>{{ 'UTILIDADES.TRADUCCIONES.API_DOES_NOT_HAVE_LANGUAGES_YET' | translate: { idiomas:
                 sinSembrar.join(', ') } }}</span>
             @for (i of sinSembrar; track i) {
-            <button *appPermiso="'ACT_TRAD_MODIFICAR'" type="button" class="btn btn-sm btn-warning"
-                (click)="sembrar(i)">
+            <button *appPermiso="'ACT_TRAD_MODIFICAR'" type="button" class="btn btn-NuevoRegistro" (click)="sembrar(i)">
                 {{ 'UTILIDADES.TRADUCCIONES.LOAD_IDIOMA_FROM_WEB' | translate: { idioma: i } }}
             </button>
             }

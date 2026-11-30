@@ -101,6 +101,16 @@ export class EmbebidoService {
         }
     }
 
+    /**
+     * Informe de impacto (fase 3): dentro de la app, un documento (el PDF) no se descarga en el marco; la app lo abre en el navegador
+     * del sistema. Devuelve false fuera de la app (la web lo abre ella misma).
+     */
+    abrirEnlace(url: string): boolean {
+        if (!this.activo) return false;
+        this.avisar('abrir-enlace', { url });
+        return true;
+    }
+
     /** Devuelve true si cerró (y avisó) ahora; false si no está embebida o ya se había cerrado. */
     cerrarSesion(motivo: MotivoCierreEmbebido): boolean {
         if (!this.activo || this.cerrada) return false;

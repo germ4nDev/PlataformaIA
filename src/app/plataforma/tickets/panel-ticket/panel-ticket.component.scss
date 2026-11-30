@@ -1,0 +1,90 @@
+// CC-337: panel lateral «Enviar ticket». Solo variables del tema (claro / oscuro). Por encima del encabezado de Porttos (capa 9999);
+// mientras está abierto, body.panel-ticket-abierto sube los avisos de SweetAlert por encima del panel (styles.scss).
+.panel-ticket-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 10010;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.panel-ticket {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10011;
+  width: min(480px, 100vw);
+  height: 100vh;
+  height: 100dvh; // en el WebView 100vh incluye las barras del sistema
+  display: flex;
+  flex-direction: column;
+  background: var(--card-background);
+  color: var(--text-color);
+  border-left: 1px solid var(--border-color);
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.3);
+  animation: panel-ticket-entra 0.2s ease-out;
+}
+
+@keyframes panel-ticket-entra {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.panel-ticket__cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.panel-ticket__cerrar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--card-background);
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+.panel-ticket__cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 18px;
+}
+
+.panel-ticket__nota {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-subtitle-color, var(--text-color));
+  opacity: 0.85;
+}
+
+.panel-ticket__pie {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 18px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border-color);
+}
+
+@media (max-width: 600px) {
+  .panel-ticket__cabecera,
+  .panel-ticket__cuerpo,
+  .panel-ticket__pie {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}

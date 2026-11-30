@@ -16,6 +16,7 @@ import {
   LanguageService
 } from '../../service';
 import { PTLColorSettingModel } from '../../_helpers/models/PTLColorSetting.model';
+import { ContextoAyudaService } from '../../service/contexto-ayuda.service';
 
 @Component({
   selector: 'app-profile-drp',
@@ -49,7 +50,8 @@ export class ProfileDrpComponent implements OnInit {
     private _uploadService: UploadFilesService,
     private _colorsettingsService: PtlColoresSettingsService,
     private _navigationService: NavigationService,
-    private languageService: LanguageService
+    private languageService: LanguageService,
+    private _contextoAyuda: ContextoAyudaService
   ) {
     // console.log('isDarkTheme', this.isDarkTheme);
     this.isDarkTheme = this.themeService.isDarkThemeEnabled();
@@ -139,6 +141,11 @@ export class ProfileDrpComponent implements OnInit {
     const user = this._localStorageService.getUsuarioLocalStorage();
     // console.log('ver perfil del usuario', user.usuarioId);
     this.router.navigate(['starter/perfil'], { queryParams: { regId: user.usuarioId } });
+  }
+
+  /** CC-337: abre el panel «Enviar ticket» (lo pinta app.component; este menú no importa el módulo de soporte). */
+  enviarTicket() {
+    this._contextoAyuda.abrirTicket();
   }
 
   lockscreen() {

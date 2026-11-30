@@ -22,6 +22,11 @@
         background-color: transparent;
         box-shadow: none;
     }
+
+    /* CC-334: en el teléfono un solo relleno (el del widget); sin el de la carcasa ni el del cuerpo */
+    &.modo-enfoque.telefono {
+        padding: 12px 10px;
+    }
 }
 
 /* =========================================================
@@ -44,7 +49,7 @@
         margin-left: auto;
         max-width: 100%;
 
-        > div {
+        >div {
             flex-wrap: wrap;
             justify-content: flex-end;
         }
@@ -98,6 +103,7 @@
 }
 
 .modo-enfoque-body {
+
     /* Sin lienzo el detalle reemplaza la vista del tablero */
     &:not(.lienzo):has(.detail-content > *) .default-content {
         display: none !important;
@@ -130,14 +136,77 @@
         flex-direction: column;
     }
 }
+
 /* Vista ampliada · bloques comunes del detalle bajo demanda (slot [detalle-enfoque]).
    Un solo lugar para todos los widgets: cabecera con título + rango, ayuda, resumen, gráfica y tabla. */
 :host ::ng-deep [detalle-enfoque] {
-    &.detalle, .detalle { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
-    .detalle-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .detalle-titulo { margin: 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--widget-subtitle, var(--text-subtitle-color)); }
-    .detalle-ayuda { font-size: 0.78rem; color: var(--widget-subtitle, var(--text-subtitle-color)); margin: 0; }
-    .detalle-resumen { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.78rem; color: var(--text-color); strong { font-weight: 700; } }
-    .detalle-grafica { height: 260px; }
-    .detalle-simulado { align-self: flex-start; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.5px; padding: 2px 8px; border-radius: 6px; background: rgba(255, 193, 7, 0.15); color: #ffc107; }
+
+    &.detalle,
+    .detalle {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-top: 6px;
+    }
+
+    .detalle-cabecera {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .detalle-titulo {
+        margin: 0;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--widget-subtitle, var(--text-subtitle-color));
+    }
+
+    .detalle-ayuda {
+        font-size: 0.78rem;
+        color: var(--widget-subtitle, var(--text-subtitle-color));
+        margin: 0;
+    }
+
+    .detalle-resumen {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        font-size: 0.78rem;
+        color: var(--text-color);
+
+        strong {
+            font-weight: 700;
+        }
+    }
+
+    .detalle-grafica {
+        height: 260px;
+    }
+
+    .detalle-simulado {
+        align-self: flex-start;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: rgba(255, 193, 7, 0.15);
+        color: #ffc107;
+    }
+}
+
+/* CC-334 (usuario 2026-11-29): en el teléfono la vista ampliada desplaza sin barra visible (también los scroll internos del widget) */
+.scroll-invisible {
+    padding: 0 !important;   // el p-2 del cuerpo sobra en el teléfono: cada widget ya trae su relleno
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+
+    ::ng-deep * {
+        scrollbar-width: none;
+        &::-webkit-scrollbar { display: none; }
+    }
 }

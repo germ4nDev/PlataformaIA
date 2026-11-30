@@ -48,10 +48,11 @@ import { PtlpestanasService } from './theme/shared/service/ptlpestanas.service';
 import { PtltiposWidgetService } from './theme/shared/service/ptltipos-widget.service';
 import { esRutaPublica } from './plataforma/websites/nucleo';
 import { esRutaEmbebida } from './plataforma/embebido/nucleo';
+import { PanelTicketComponent } from './plataforma/tickets/panel-ticket/panel-ticket.component'; // CC-337
 
 @Component({
   selector: 'app-root', // OT-023 fase 5 (regla 21)
-  imports: [RouterOutlet, SpinnerComponent],
+  imports: [RouterOutlet, SpinnerComponent, PanelTicketComponent],
   templateUrl: './app.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./app.component.scss']

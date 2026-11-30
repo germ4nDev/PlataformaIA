@@ -57,6 +57,8 @@ export class SocketService {
                 this.socket.emit('join-gnl', { puerto: this.puertoGnlActivo });
             }
             this.salasPuerto.forEach((sala) => this.socket.emit('unirse-sala', sala));
+            // CC-333: el API manda los avisos en el idioma del usuario (sala idioma:{sigla})
+            this.socket.emit('idioma', SocketService.idiomaGuardado());
         });
 
         this.socket.fromEvent('disconnect').subscribe(() => {
@@ -93,9 +95,23 @@ export class SocketService {
             ioSocket.auth = {
                 token: this.obtenerTokenGuardado(), // validado por el backend (io.use → socketAuth)
                 codigoUsuario,
-                codigoSesion
+                codigoSesion,
+                idioma: SocketService.idiomaGuardado()
             };
         }
+    }
+
+    /** CC-333: idioma elegido (el selector lo guarda en `lang`); 'es' si no hay. */
+    static idiomaGuardado(): string {
+        const v = String(localStorage.getItem('lang') || '').replace(/"/g, '').trim().toLowerCase().slice(0, 2);
+        return /^[a-z]{2}$/.test(v) ? v : 'es';
+    }
+
+    /** CC-333: el usuario cambió de idioma: los avisos siguientes le llegan en ese idioma (sin reconectar). */
+    public avisarIdioma(idioma: string): void {
+        const ioSocket = (this.socket as any).ioSocket;
+        if (ioSocket?.auth) ioSocket.auth = { ...ioSocket.auth, idioma };
+        if (ioSocket?.connected) this.socket.emit('idioma', idioma);
     }
 
     // ==========================================

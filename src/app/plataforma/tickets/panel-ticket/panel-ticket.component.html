@@ -1,0 +1,37 @@
+@if (abierto) {
+<div class="panel-ticket-fondo" (click)="enviando ? null : cerrar()"></div>
+<aside class="panel-ticket" role="dialog" aria-modal="true" [attr.aria-label]="'TICKETS.PANEL_TICKET.SEND_SUPPORT_TICKET' | translate">
+    <header class="panel-ticket__cabecera">
+        <div class="d-flex flex-column">
+            <h4 class="titulo-formulario mb-0">{{ 'TICKETS.PANEL_TICKET.SEND_SUPPORT_TICKET' | translate }}</h4>
+            <h6 class="subtitulo-formulario mb-0">{{ 'TICKETS.PANEL_TICKET.TELL_US_WHAT_HAPPENED' | translate }}</h6>
+        </div>
+        <button type="button" class="panel-ticket__cerrar" [title]="'COMMON.CLOSE' | translate"
+            [attr.aria-label]="'COMMON.CLOSE' | translate" [disabled]="enviando" (click)="cerrar()">
+            <i class="feather icon-x"></i>
+        </button>
+    </header>
+
+    <form #validationForm="ngForm" class="editForm panel-ticket__cuerpo" novalidate (ngSubmit)="enviar(validationForm)">
+        <app-campos-ticket modo="usuario" [registro]="registro" [isSubmit]="isSubmit"></app-campos-ticket>
+        <p class="panel-ticket__nota">
+            <i class="feather icon-info me-1"></i>{{ 'TICKETS.PANEL_TICKET.SCREEN_CONTEXT_ATTACHED' | translate }}
+        </p>
+    </form>
+
+    <footer class="panel-ticket__pie">
+        <button type="button" class="btn btn-primary btn-NuevoRegistro btn-animacion m-0" [disabled]="enviando" (click)="cerrar()">
+            {{ 'COMMON.CANCEL' | translate }}
+        </button>
+        <button type="button" class="btn btn-primary btn-NuevoRegistro btn-animacion m-0" [disabled]="enviando"
+            (click)="enviar(validationForm)">
+            @if (enviando) {
+            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+            } @else {
+            <i class="feather icon-send me-2"></i>
+            }
+            {{ 'COMMON.SEND' | translate }}
+        </button>
+    </footer>
+</aside>
+}

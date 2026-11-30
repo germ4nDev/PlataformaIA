@@ -8,8 +8,23 @@ import { PTLTicketAPModel } from '../_helpers/models/PTLTicketAP.model';
 import { PTLSeguimientosTKService } from './ptlseguimientos-tk.service';
 import { LocalStorageService } from './local-storage.service';
 import { SocketService } from './sockets.service';
+import { ContextoPantalla } from './contexto-ayuda.service';
 
 const base_url = environment.apiUrl;
+
+/** Cuerpo de POST /api/tickets-ap/soporte (CC-337). */
+export interface TicketSoporteEntrada {
+    codigoAplicacion?: string;
+    codigoSuite?: string;
+    codigoModulo?: string;
+    codigoClase?: string;
+    nombreTicket?: string;
+    descripcionTicket?: string;
+    prioridad?: string;
+    capturaTicket?: string;
+    canal: 'web' | 'tableta' | 'telefono';
+    contexto: ContextoPantalla;
+}
 
 @Injectable({
     providedIn: 'root'
@@ -78,7 +93,7 @@ export class PTLTicketsService {
                 console.log('data de ticket', resp);
                 return {
                     ok: true,
-                    ticket: resp.ticketAP
+                    ticket: resp.ticket ?? resp.ticketAP // CC-337: el API responde { ok, ticket }
                 };
             })
         );
@@ -91,10 +106,19 @@ export class PTLTicketsService {
             map((resp: any) => {
                 return {
                     ok: true,
-                    ticket: resp.ticketAP
+                    ticket: resp.ticket ?? resp.ticketAP // CC-337: el API responde { ok, ticket }
                 };
             })
         );
+    }
+
+    /**
+     * CC-337: ticket de soporte que envía el usuario desde el menú del perfil (ACT_SOPORTE_TICKET_CREAR). El API pone el remitente,
+     * el suscriptor, la empresa y el estado inicial; aquí van solo lo que escribió el usuario, el canal y el contexto de la pantalla.
+     */
+    postCrearTicketSoporte(data: TicketSoporteEntrada): Observable<{ ok: boolean; ticket: PTLTicketAPModel }> {
+        const url = `${base_url}/tickets-ap/soporte`;
+        return this.http.post(url, data).pipe(map((resp: any) => ({ ok: !!resp?.ok, ticket: resp?.ticket as PTLTicketAPModel })));
     }
 
     putModificarRegistro(ticket: PTLTicketAPModel) {
@@ -104,7 +128,7 @@ export class PTLTicketsService {
                 console.log('data de ticket modificacda', resp);
                 return {
                     ok: true,
-                    ticket: resp.ticketAP
+                    ticket: resp.ticket ?? resp.ticketAP // CC-337: el API responde { ok, ticket }
                 };
             })
         );

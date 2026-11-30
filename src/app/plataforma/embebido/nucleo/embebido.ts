@@ -24,7 +24,8 @@ export const VERSION_MENSAJES = 1;
 export const VERSIONES_APP: readonly number[] = [1, 2];
 export const ORIGENES_APP: readonly string[] = ['https://localhost', 'capacitor://localhost'];
 
-export type TipoMensajeWeb = 'listo' | 'estado' | 'cerrar-sesion' | 'error' | 'tema';
+/** 'abrir-enlace' (informe de impacto, fase 3): la web pide a la app abrir un documento (el PDF) en el navegador del sistema. */
+export type TipoMensajeWeb = 'listo' | 'estado' | 'cerrar-sesion' | 'error' | 'tema' | 'abrir-enlace';
 export type MotivoCierreEmbebido = 'usuario' | 'expirada' | 'reemplazada' | 'sin-acceso';
 /** Equipo de la app que embebe la web: la tableta ve la web tal cual; el teléfono, su rejilla de 4 columnas (OT-017). */
 export type CanalEmbebido = 'tableta' | 'telefono';

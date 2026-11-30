@@ -67,7 +67,7 @@
                             'PAQUETES.LISTAS_PRECIOS.GESTION.COUNTRY_CURRENCY' | translate }}</small> }
                     </div>
                     <div class="col-md-6 form-group">
-                        <label class="form-label" for="lpInicio">{{ 'PAQUETES.LISTAS_PRECIOS.GESTION.VALID_FROM' |
+                        <label class="form-label" for="lpInicio">{{ 'COMMON.VALID_FROM' |
                             translate }}</label>
                         <app-selector-fecha contexto="lpInicio" [requerido]="true" [limpiable]="false"
                             [(ngModel)]="lista.fechaInicio"></app-selector-fecha>
@@ -131,7 +131,7 @@
                         <div class="col-md-2"><label class="form-label">{{ 'COMMON.NAME' | translate }}</label>
                             <input class="form-control form-input" [(ngModel)]="copia.nombreLista" />
                         </div>
-                        <div class="col-md-2"><label class="form-label">{{ 'PAQUETES.LISTAS_PRECIOS.GESTION.VALID_FROM'
+                        <div class="col-md-2"><label class="form-label">{{ 'COMMON.VALID_FROM'
                                 | translate }}</label>
                             <app-selector-fecha contexto="copiaInicio" [limpiable]="false"
                                 [(ngModel)]="copia.fechaInicio"></app-selector-fecha>

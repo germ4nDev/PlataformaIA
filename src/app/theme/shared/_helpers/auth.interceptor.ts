@@ -74,6 +74,16 @@ import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor } from '@angular/c
 import { Observable } from 'rxjs';
 import { SKIP_TOKEN_INTERCEPTOR } from './http-context-keys';
 
+/** Idioma elegido (lo guarda el selector de idioma en `lang`); sin él no se manda la cabecera. */
+function idiomaElegido(): string | null {
+  try {
+    const v = String(localStorage.getItem('lang') || '').replace(/"/g, '').trim().toLowerCase().slice(0, 2);
+    return /^[a-z]{2}$/.test(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
   private publicUrls = ['/api/public/websites', '/api/public/data', '/assets/', '/api/auth/login'];
@@ -87,6 +97,11 @@ export class AuthInterceptor implements HttpInterceptor {
     if (isPublicUrl || isSkippedByContext) {
       return next.handle(request);
     }
+
+    // Traducciones (fase 4, corregido en la fase 6): el idioma elegido para los textos que arma el API. Va en el interceptor
+    // registrado (casco.module); sin la cabecera el API usaba el idioma del navegador y no el del usuario
+    const idioma = idiomaElegido();
+    if (idioma) request = request.clone({ setHeaders: { 'x-idioma': idioma } });
 
     const rawUser = localStorage.getItem('currentUser') || sessionStorage.getItem('currentUser');
 

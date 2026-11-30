@@ -26,6 +26,12 @@
           <i class="feather icon-mail icon-bg"></i> {{ 'SHARED.PROFILE_DRP.MY_MESSAGES' | translate }}
         </a>
       </li>
+      <!-- CC-337: ticket de soporte desde el perfil (web, tableta y teléfono) -->
+      <li>
+        <a href="javascript:void(0)" class="dropdown-item" (click)="enviarTicket(); profileDrop.close()">
+          <i class="feather icon-life-buoy icon-bg"></i> {{ 'SHARED.PROFILE_DRP.SEND_TICKET' | translate }}
+        </a>
+      </li>
       <li>
         <a href="javascript:void(0)" class="dropdown-item" (click)="lockscreen(); profileDrop.close()">
           <i class="feather icon-lock icon-bg"></i> {{ 'SHARED.PROFILE_DRP.LOCK_SCREEN' | translate }}

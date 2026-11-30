@@ -47,6 +47,7 @@ export class LanguageService {
         this.translate.use(lang)
         this._localStorageService.setLanguage(lang)
         localStorage.setItem('lang', lang)
+        this._socketService.avisarIdioma(lang)   // CC-333: avisos por socket en este idioma
         console.log('New localLanguage', lang)
         this.currentLangSubject.next(lang)
     }

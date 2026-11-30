@@ -48,6 +48,8 @@ export function opcionesGridsterTelefono(ancho: number): Record<string, any> {
     margin: 8,
     outerMargin: true,
     outerMarginBottom: 16,
+    // CC-336: sin fila vacía al final (el margen inferior lo pone pestana-gridster: Gridster no suma outerMarginBottom al scroll)
+    addEmptyRowsCount: 0,
     defaultItemCols: 2,
     defaultItemRows: 1,
     mobileBreakpoint: 0,
