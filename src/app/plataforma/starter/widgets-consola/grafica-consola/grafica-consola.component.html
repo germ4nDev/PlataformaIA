@@ -1,0 +1,13 @@
+<app-widget-shell [titulo]="titulo | translate" [subtitulo]="subtitulo | translate" [icono]="icono" [isEnfoque]="enfoque" [origen]="origen"
+  (clickEnfoque)="alternarEnfoque()">
+  <div class="cuerpo">
+    @if (cargando || error || vacio) {
+      <app-estado-consola [cargando]="cargando" [error]="error" [vacio]="vacio" [icono]="icono"
+        mensajeVacio="STARTER.WIDGETS_CONSOLA.GRAFICA_CONSOLA.NO_DATA_IN_THIS_PERIOD"></app-estado-consola>
+    } @else {
+      <div class="contenido" [class.ampliado]="enfoque">
+        <canvas #lienzo></canvas>
+      </div>
+    }
+  </div>
+</app-widget-shell>

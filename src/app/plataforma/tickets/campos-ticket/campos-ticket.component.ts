@@ -181,7 +181,8 @@ export class CamposTicketComponent implements OnInit, OnDestroy {
         lector.onload = (e) => (this.vistaLocal = (e.target?.result as string) || null);
         lector.readAsDataURL(file);
         const objUpload = {
-            susc: this._localStorageService.getAplicaicionLocalStorage().nombreAplicacion,
+            // Cierre CC-337: en modo 'usuario' puede no haber aplicación en la sesión (se elige en el selector).
+            susc: this._localStorageService.getAplicaicionLocalStorage()?.nombreAplicacion || '',
             aplicacion: '0',
             tipo: 'tickets'
         };

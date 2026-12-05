@@ -1,0 +1,36 @@
+<app-widget-shell [titulo]="titulo | translate" [icono]="icono" [isEnfoque]="enfoque" [origen]="origen" (clickEnfoque)="alternarEnfoque()">
+  <div class="cuerpo">
+    @if (cargando || error || !filas.length) {
+      <app-estado-consola [cargando]="cargando" [error]="error" [vacio]="!filas.length" [mensajeVacio]="mensajeVacio" [icono]="icono"></app-estado-consola>
+    } @else {
+      @if (enfoque) {
+        <input type="search" class="form-control form-input buscador" [(ngModel)]="busqueda" [placeholder]="'COMMON.SEARCH' | translate" />
+      }
+      <div class="marco-tabla">
+        <table class="tabla">
+          <thead>
+            <tr>
+              @for (c of columnas; track c.campo) {
+                <th [class.numero]="c.numero">{{ c.titulo | translate }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of filasVisibles; track $index) {
+              <tr>
+                @for (c of columnas; track c.campo) {
+                  <td [class.numero]="c.numero" [title]="f[c.campo]">
+                    @if (c.campo === 'estado') {
+                      <span class="punto" [ngClass]="f._semaforo ? 'sem-' + f._semaforo : ''"></span>
+                    }
+                    {{ f[c.campo] }}
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</app-widget-shell>

@@ -20,8 +20,9 @@
 }
 <ng-template #itemIcon>
     @if (item.icon) {
+    <!-- El ícono del ítem (p. ej. la casa de «Inicio», CC-347); los submódulos no traen ícono y no lo pintan -->
     <span class="pcoded-micon">
-        <i class="feather icon-minus"></i>
+        <i [class]="item.icon"></i>
     </span>
     }
 </ng-template>

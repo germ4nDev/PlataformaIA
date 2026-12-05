@@ -9,6 +9,13 @@ $dt-btn-option5-color: #b64189 !default;
 $dt-btn-up-color: #16a34a !default;
 $dt-btn-down-color: #ea580c !default;
 
+// CC-221: una sola fuente para subir (verde) y bajar (naranja); las usan acciones-orden.ts (COLOR_SUBIR / COLOR_BAJAR) y los
+// botones .accion-subir / .accion-bajar. CC-349: faltaba declararlas y var(--accion-subir) quedaba sin valor.
+:root {
+    --accion-subir: #{$dt-btn-up-color};
+    --accion-bajar: #{$dt-btn-down-color};
+}
+
 .dt-option-btn {
     --dt-dynamic-color: #6c757d;
 

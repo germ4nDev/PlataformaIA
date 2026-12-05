@@ -1,0 +1,16 @@
+@if (cargando) {
+  <div class="estado">
+    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+    <span>{{ 'STARTER.WIDGETS_CONSOLA.ESTADO_CONSOLA.LOADING' | translate }}</span>
+  </div>
+} @else if (error) {
+  <div class="estado estado-error">
+    <i class="feather icon-alert-triangle"></i>
+    <span>{{ error }}</span>
+  </div>
+} @else if (vacio) {
+  <div class="estado">
+    <i [ngClass]="icono"></i>
+    <span>{{ mensajeVacio | translate }}</span>
+  </div>
+}

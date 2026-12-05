@@ -91,12 +91,36 @@ export class InicioAplicacionesComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const navSettings = this._localStorageService.getNavSettingsLocalStorage();
+    // Roles y vínculos del usuario en los dos caminos: al volver aquí con la sesión abierta (navsettings con suscriptor) se quedaban
+    // vacíos y la aplicación elegida entraba sin roles ni widgets (catálogo de widgets vacío; CC-353)
+    this.roles = this._rolesService.getRolesActuales();
+    this.usuariosRoles = this._usuariosRolesService.getUsuairosRolesActuales();
+    this.usuariosSC = this._usuariosSCRolesService.getUsuariosSCActuales();
 
-    if (!navSettings.suscriptor) {
+    // Sesión abierta con sus aplicaciones: se muestran las guardadas (y con una sola se entra directo)
+    const guardadas = (navSettings?.aplicaciones || []) as PTLAplicacionModel[];
+    if (navSettings?.suscriptor && guardadas.length) {
+      this._localStorageService.setNavSettingsLocalStorage(navSettings);
+      this.aplicaciones = guardadas;
+      if (this.aplicaciones.length === 1) {
+        this.ingresarPlataforma(this.aplicaciones[0]);
+      }
+      return;
+    }
+
+    // Sin aplicaciones guardadas se arman desde el suscriptor: el recién elegido o el de la sesión abierta (CC-355: antes la página
+    // quedaba vacía al volver con navsettings sin aplicaciones, y la recarga directa sin suscriptor rompía en paquetesActivos)
+    const suscriptor = this._localStorageService.getObject<any>('suscriptor') || navSettings?.suscriptor;
+    if (!suscriptor) {
+      this.router.navigate(['/starter/inicio-suscriptores']);
+      return;
+    }
+    {
       let paqsSuscriptor: any[] = [];
       let modulosPaquete: any[] = [];
       this._localStorageService.removeObject('navsettings');
-      this.suscriptor = this._localStorageService.getObject<any>('suscriptor');
+      this.suscriptor = suscriptor;
+      this._localStorageService.setObject('suscriptor', suscriptor);
       const susPlataforma = this._localStorageService.getSuscriptorPlataformaLocalStorage();
       paqsSuscriptor = this.suscriptor.paquetesActivos || [];
 
@@ -105,12 +129,9 @@ export class InicioAplicacionesComponent implements OnInit, OnDestroy {
         modulosPaquete.push(...mods);
       });
 
-      let aplicaciones = this._aplicacionesService.getBAplicacionesActuales();
+      let aplicaciones = this._aplicacionesService.getBAplicacionesActuales() || [];
       this.ModulosPQ = modulosPaquete;
-      this.modulos = this._modulosService.getModulosActuales();
-      this.roles = this._rolesService.getRolesActuales();
-      this.usuariosRoles = this._usuariosRolesService.getUsuairosRolesActuales();
-      this.usuariosSC = this._usuariosSCRolesService.getUsuariosSCActuales();
+      this.modulos = this._modulosService.getModulosActuales() || [];
       let apps: any[] = [];
 
       modulosPaquete.forEach((item: any) => {
@@ -152,13 +173,6 @@ export class InicioAplicacionesComponent implements OnInit, OnDestroy {
           this.router.navigate(['/starter/inicio-suscriptores']);
         }
       }
-    } else {
-      this._localStorageService.setNavSettingsLocalStorage(navSettings);
-      this.aplicaciones = navSettings.aplicaciones as PTLAplicacionModel[];
-
-      if (this.aplicaciones.length === 1) {
-        this.ingresarPlataforma(this.aplicaciones[0]);
-      }
     }
   }
 
@@ -168,9 +182,11 @@ export class InicioAplicacionesComponent implements OnInit, OnDestroy {
 
   ingresarPlataforma(app: PTLAplicacionModel) {
     const current = this._localStorageService.getCurrentUserLocalStorage();
-    const apps = this._localStorageService.getObject<any>('aplicaciones');
-    const suscriptor = this._localStorageService.getObject<any>('suscriptor');
-    const aplicaciones = this._localStorageService.getObject<any>('aplicaciones');
+    // Tras la primera entrada 'suscriptor' y 'aplicaciones' ya no están en el almacenamiento: se toman de lo que tiene la pantalla
+    // (antes se guardaba navsettings con aplicaciones null y la siguiente vuelta quedaba vacía; CC-355)
+    const suscriptor = this._localStorageService.getObject<any>('suscriptor') || this.suscriptor
+      || this._localStorageService.getNavSettingsLocalStorage()?.suscriptor;
+    const aplicaciones = this._localStorageService.getObject<any>('aplicaciones') || this.aplicaciones;
 
     // Roles del usuario en la aplicación y sus widgets: pieza común (plataforma/sesion/nucleo, CC-109)
     const { roles, widgets } = rolesYWidgetsDeAplicacion({

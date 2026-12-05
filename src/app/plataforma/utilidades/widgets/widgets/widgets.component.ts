@@ -335,7 +335,7 @@ export class WidgetsComponent implements OnInit, OnDestroy {
     },
     {
       name: 'defaultRows',
-      header: 'UTILIDADES.WIDGETS.ROWS',
+      header: 'COMMON.ROWS',
       type: 'text'
     },
     {

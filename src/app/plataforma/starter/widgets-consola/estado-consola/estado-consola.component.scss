@@ -1,0 +1,22 @@
+:host {
+    display: flex;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+}
+
+.estado {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px;
+    color: var(--text-subtitle-color);
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.estado-error {
+    color: var(--bs-danger);
+}

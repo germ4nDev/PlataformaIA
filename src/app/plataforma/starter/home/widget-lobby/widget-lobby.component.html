@@ -1,99 +1,71 @@
-<!-- <div *ngIf="visible" class="plataforma-backdrop-blur" (click)="cerrarModal()">
-<div class="plataforma-modal-lg p-4" (click)="$event.stopPropagation()">
-
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-      <h3>Catálogo de Widgets</h3>
-      <p>Personaliza tu tablero seleccionando las métricas que deseas mostrar en
-      esta sección.</p>
-    </div>
-    <button type="button" class="btn-cerrar-modal" (click)="cerrarModal()">
-      <i class="feather icon-x"></i>
-    </button>
-  </div>
-
-  <div class="widgets-grid-container overflow-auto pe-2" style="max-height: 65vh;">
-    <div class="row g-3">
-      <div class="col-xl-4 col-md-6 col-sm-12" *ngFor="let widget of widgetsProcesados">
-
-        <div class="widget-catalog-card" [class.card-active]="widget.activo"
-          [style.background-image]="'url(' + (widget.imagenWidget || 'assets/images/widget-default.png') + ')'">
-
-          <div class="widget-card-overlay">
-            <div class="widget-info-text text-truncate pe-2">
-              <h6 class="text-white mb-1 text-truncate fw-bold" [title]="widget.nombreWidget">{{
-              widget.nombreWidget }}</h6>
-              <span class="widget-code-badge">{{ widget.codigoWidget }}</span>
-            </div>
-
-            <div class="form-check form-switch m-0 flex-shrink-0">
-              <input class="form-check-input custom-switch" type="checkbox" role="switch"
-                [id]="'switch-' + widget.codigoWidget" [checked]="widget.activo"
-                (change)="onCheckboxChange(widget.codigoWidget, $event)">
-              </div>
-            </div>
-
-          </div>
-
-        </div>
-      </div>
-    </div>
-
-  </div>
-</div> -->
 @if (visible) {
-  <div class="plataforma-backdrop-blur" (click)="cerrarModal()">
-    <div class="plataforma-modal-lg p-4" (click)="$event.stopPropagation()">
-      <!-- Cabecera del Modal -->
-      <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-          <!-- 🟢 Clases añadidas para las variables de color -->
-          <h3 class="titulo-modal">{{ 'COMMON.WIDGET_CATALOG' | translate }}</h3>
-          <p class="subtitulo-modal">{{ 'STARTER.HOME.WIDGET_LOBBY.CUSTOMIZE_YOUR_DASHBOARD_BY_CHOOSING_METRICS' | translate }}</p>
-        </div>
-        <button type="button" class="btn-cerrar-modal" (click)="cerrarModal()">
+  @if (!incrustado) {
+    <div class="lobby-cierre" (click)="cerrarPanel()"></div>
+  }
+  <div class="lobby-contenedor-maestro" [class.incrustado]="incrustado">
+    <div class="lobby-header">
+      <h3 class="titulo-panel fw-bold fs-5 text-uppercase mb-0">{{ 'COMMON.WIDGET_CATALOG' | translate }}</h3>
+      <div class="d-flex align-items-center gap-2">
+        @if (widgetsFiltrados.length) {
+          <label
+            class="seleccionar-categoria"
+            [title]="(todosCategoriaSeleccionados ? 'COMMON.REMOVE_ALL_WIDGETS_FROM' : 'COMMON.ADD_ALL_WIDGETS_FROM') | translate: { tipo: tabActiva }"
+          >
+            <input
+              class="minimal-checkbox"
+              type="checkbox"
+              [checked]="todosCategoriaSeleccionados"
+              [indeterminate]="algunosCategoriaSeleccionados"
+              (change)="seleccionarCategoria($any($event.target).checked)"
+            />
+            <span>{{ 'COMMON.ALL' | translate }} <small>({{ activosEnCategoria }}/{{ widgetsFiltrados.length }})</small></span>
+          </label>
+        }
+        <button type="button" class="btn-cerrar" (click)="cerrarPanel()" [title]="'COMMON.CLOSE' | translate">
           <i class="feather icon-x"></i>
         </button>
       </div>
-      <!-- Contenedor de Tarjetas en Cuadrícula -->
-      <div class="widgets-grid-container overflow-auto pe-2" style="max-height: 65vh">
-        <div class="row g-3">
-          @for (widget of widgetsProcesados; track widget) {
-            <div class="col-xl-4 col-md-6 col-sm-12">
-              <div class="widget-catalog-card" [class.card-active]="widget.activo">
-                <!-- 🟢 1. Encabezado Fijo (Absoluto arriba) -->
-                <div class="widget-card-header">
-                  <div class="icon-wrapper">
-                    <i class="feather icon-pie-chart"></i>
+    </div>
+
+    <div class="widgets-lobby-body">
+      @if (categorias.length) {
+        <div class="tabs-scroll-container d-flex gap-2 mb-3 pb-2">
+          @for (cat of categorias; track cat) {
+            <button type="button" class="btn-categoria" [class.active]="tabActiva === cat" (click)="cambiarTab(cat)">
+              <i class="feather me-2" [ngClass]="iconoCategoria(cat)"></i> {{ cat }}
+            </button>
+          }
+        </div>
+
+        <div class="lista-widgets">
+          @for (widget of widgetsFiltrados; track widget.codigoWidget) {
+            <div
+              class="widget-list-item"
+              [class.item-active]="widget.activo"
+              (click)="alternar(widget)"
+              [style.background-image]="'url(' + widget.imagen + ')'"
+            >
+              <div class="item-overlay"></div>
+              <div class="item-content d-flex flex-column h-100 w-100 justify-content-between">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div class="widget-thumbnail d-flex align-items-center justify-content-center">
+                    <i class="feather" [ngClass]="iconoCategoria(widget.categoria)"></i>
                   </div>
-                  <span class="header-title text-truncate">{{ widget.nombreWidget }}</span>
+                  <input
+                    class="minimal-checkbox"
+                    type="checkbox"
+                    [id]="'check-' + widget.codigoWidget"
+                    [checked]="widget.activo"
+                    (click)="$event.stopPropagation()"
+                    (change)="fijar(widget, $any($event.target).checked)"
+                  />
                 </div>
-                <!-- 🟢 2. Capa de Fondo (Debajo del encabezado) -->
-                <div
-                  class="card-bg-image"
-                  [style.background-image]="'url(' + (widget.imagenWidget || 'assets/images/widget-default.png') + ')'"
-                >
-                </div>
-                <!-- 🟢 3. Footer y Descripción Animada (Como estaba antes) -->
-                <div class="widget-card-overlay">
-                  <div class="widget-footer-content d-flex justify-content-between align-items-center w-100">
-                    <div class="widget-info-text text-truncate pe-2">
-                      <h6 class="text-white mb-1 text-truncate fw-bold" [title]="widget.nombreWidget">{{ widget.nombreWidget }}</h6>
-                      <span class="widget-code-badge">{{ widget.codigoWidget }}</span>
-                    </div>
-                    <div class="checkbox-minimalista-wrapper m-0 flex-shrink-0">
-                      <input
-                        class="minimal-checkbox"
-                        type="checkbox"
-                        [id]="'check-' + widget.codigoWidget"
-                        [checked]="widget.activo"
-                        (change)="onCheckboxChange(widget.codigoWidget, $event)"
-                      />
-                    </div>
-                  </div>
-                  <div class="widget-descripcion-expandible">
-                    <p class="desc-texto mt-2 mb-0">
-                      {{ widget.descripcionWidget ||('STARTER.HOME.WIDGET_LOBBY.ENABLE_WIDGET_SEE_ITS_METRICS_ON' | translate).' }}
+                <div class="widget-info-footer">
+                  <h6 class="mb-1 text-truncate fw-bold" [title]="nombre(widget)">{{ nombre(widget) }}</h6>
+                  <span class="widget-code-badge mb-1 d-inline-block">{{ widget.codigoWidget }}</span>
+                  <div class="desc-container">
+                    <p class="desc-texto mb-0 small">
+                      {{ descripcion(widget) || ('COMMON.ENABLE_WIDGET_SEE_ITS_METRICS' | translate) }}
                     </p>
                   </div>
                 </div>
@@ -101,7 +73,9 @@
             </div>
           }
         </div>
-      </div>
+      } @else {
+        <p class="sin-widgets mb-0">{{ 'COMMON.NO_WIDGETS_IN_THIS_TAB' | translate }}</p>
+      }
     </div>
   </div>
 }

@@ -13,6 +13,9 @@ import { Router } from '@angular/router';
 import { NavigationItem } from '../_helpers/models/Navigation.model';
 import { SocketManagerService } from './socket-manager.service';
 
+/** Id del ítem «Inicio» que el menú pone primero: lleva a la ruta de inicio de la suite activa (no es un módulo de la base). */
+export const ID_INICIO_MENU = '__INICIO_SUITE__';
+
 @Injectable({
     providedIn: 'root'
 })
@@ -126,6 +129,12 @@ export class NavigationService implements OnInit, OnDestroy {
         let hijosDelNodoSuite = this.buildMenuItems(modulosPadreRaiz, modulos);
         hijosDelNodoSuite = this.sortMenuItems(hijosDelNodoSuite);
 
+        // «Inicio» primero (después del orden alfabético): vuelve al tablero de la suite desde cualquier módulo. Sin ruta de inicio, no sale.
+        const rutaInicio = this.getAbsoluteUrl(this.suite?.rutaInicio);
+        if (rutaInicio) {
+            hijosDelNodoSuite.unshift({ id: ID_INICIO_MENU, title: 'COMMON.HOME', type: 'item', icon: 'feather icon-home', url: rutaInicio });
+        }
+
         const suiteTitleKey = this.translate.instant('MENU.SUITES.' + this.suite.translateKey);
 
         const nodoSuite: NavigationItem = {
@@ -168,6 +177,13 @@ export class NavigationService implements OnInit, OnDestroy {
     }
 
     navigateNodoMenu(url: any) {
+        if (url?.id === ID_INICIO_MENU) {
+            // El inicio de la suite no es un módulo: sin módulo activo ni registro abierto
+            this._localStorageService.removeObject('regId');
+            this._localStorageService.removeObject('reqId');
+            this.router.navigateByUrl(url.url);
+            return;
+        }
         const modulos = this._modulosService.getModulosActuales();
         const modulo = modulos.find(x => x.codigoModulo == url.id);
 

@@ -41,16 +41,21 @@ export class NavBarComponent implements OnInit {
         console.log('navsettings en el navbar', navSettings);
         // const dark = 'assets/tablero-control/logoUIPorttosDK.png'
         // const soft = 'assets/tablero-control/logoUIPorttosWT.png'
-        const aplicacion = navSettings.aplicacion;
-        const dark = this._uploadService.getFilePath(this.suscriptor, 'aplicaciones', aplicacion.imagenUIB) || 'no-image.png';
-        const soft = this._uploadService.getFilePath(this.suscriptor, 'aplicaciones', aplicacion.imagenUI) || 'no-image.png';
-        const isDark = this._localStorage.getThemeSettings();
-        // this.logoEmpresa = isDark.isDarkTheme ? dark : soft;
-        this.logoEmpresa = dark;
+        // CC-351: sin aplicación o sin imagen se ve el logo de la Plataforma (antes la imagen salía rota)
+        const aplicacion = navSettings?.aplicacion;
+        const dark = aplicacion?.imagenUIB ? this._uploadService.getFilePath(this.suscriptor, 'aplicaciones', aplicacion.imagenUIB) : '';
+        this.logoEmpresa = dark || NavBarComponent.LOGO_RESPALDO;
 
         this.themeService.navbarColor$.subscribe((color) => {
             this.navbarColor = color;
         });
+    }
+
+    static readonly LOGO_RESPALDO = 'assets/images/logo.png';
+
+    /** La imagen de la aplicación no cargó (archivo que no está en el servidor): logo de la Plataforma, una sola vez. */
+    usarLogoDeRespaldo(): void {
+        if (this.logoEmpresa !== NavBarComponent.LOGO_RESPALDO) this.logoEmpresa = NavBarComponent.LOGO_RESPALDO;
     }
 
     toggleMobOption(): void {

@@ -469,8 +469,10 @@ export class PorttosChartHelper {
                             // para evitar que Chart.js intente apilar decimales (ej. 0.5 camiones)
                             stepSize: apilado ? 1 : undefined,
 
-                            callback: (val) => {
-                                if (horizontal) return val;
+                            // En barras horizontales «y» es el eje de categorías y Chart.js entrega el índice (0, 1, 2…):
+                            // se devuelve el nombre de la categoría (antes salían los índices; 2026-12-03).
+                            callback: function (this: { getLabelForValue: (v: number) => string }, val) {
+                                if (horizontal) return this.getLabelForValue(Number(val));
                                 const num = Number(val);
                                 if (!isNaN(num)) {
                                     if (Math.abs(num) >= 1_000_000) {

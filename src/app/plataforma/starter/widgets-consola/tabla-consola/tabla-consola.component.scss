@@ -1,0 +1,52 @@
+@use '../consola-comun';
+
+.buscador {
+    flex-shrink: 0;
+    max-width: 320px;
+}
+
+.marco-tabla {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+}
+
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+
+    th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 6px 8px;
+        background: var(--card-background);
+        border-bottom: 1px solid var(--border-color);
+        color: var(--text-subtitle-color);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-align: left;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    td {
+        max-width: 280px;
+        padding: 5px 8px;
+        border-bottom: 1px solid var(--border-color);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .numero {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .punto {
+        margin-right: 6px;
+    }
+}

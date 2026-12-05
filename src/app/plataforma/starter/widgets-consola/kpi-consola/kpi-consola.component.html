@@ -1,0 +1,50 @@
+@if (!enfoque) {
+  <app-kpi-shell [titulo]="titulo | translate" [icono]="icono" [colorBorde]="borde" (clickEnfoque)="alternarEnfoque()">
+    @if (cargando || error || !vista) {
+      <app-estado-consola [cargando]="cargando" [error]="error" [vacio]="!vista" [icono]="icono"></app-estado-consola>
+    } @else {
+      <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center">
+        <div class="d-flex align-items-baseline gap-1">
+          <span class="valor-kpi" [ngClass]="claseSemaforo">{{ valor }}</span>
+          @if (unidad) {
+            <span class="unidad-kpi">{{ unidad }}</span>
+          }
+        </div>
+        <small class="lectura mt-1">{{ lectura }}</small>
+      </div>
+    }
+  </app-kpi-shell>
+} @else {
+  <app-widget-shell [titulo]="titulo | translate" [icono]="icono" [isEnfoque]="true" [origen]="origen" (clickEnfoque)="alternarEnfoque()">
+    <div class="cuerpo">
+      @if (cargando || error || !vista) {
+        <app-estado-consola [cargando]="cargando" [error]="error" [vacio]="!vista" [icono]="icono"></app-estado-consola>
+      } @else {
+        <div class="cabeza">
+          <span class="valor-grande" [ngClass]="claseSemaforo">{{ valor }}@if (unidad) {<small>{{ unidad }}</small>}</span>
+          <span class="lectura">{{ lectura }}</span>
+        </div>
+        <section>
+          <h6>{{ 'COMMON.WHAT_IT_MEASURES' | translate }}</h6>
+          <p>{{ llaveDefinicion | translate }}</p>
+          <h6>{{ 'COMMON.THRESHOLDS' | translate }}</h6>
+          <p>{{ llaveUmbrales | translate }}</p>
+        </section>
+        @if (desglose.length) {
+          <section>
+            <h6>{{ 'COMMON.BREAKDOWN' | translate }}</h6>
+            <ul class="desglose">
+              @for (d of desglose; track $index) {
+                <li>
+                  <span class="punto" [ngClass]="claseDe(d.semaforo || null)"></span>
+                  <span class="et" [title]="d.etiqueta">{{ d.etiqueta }}</span>
+                  <span class="va">{{ d.valor }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      }
+    </div>
+  </app-widget-shell>
+}

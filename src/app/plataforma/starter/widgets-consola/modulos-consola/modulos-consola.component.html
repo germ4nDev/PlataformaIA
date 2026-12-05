@@ -1,0 +1,41 @@
+<app-widget-shell [titulo]="titulo | translate" [icono]="icono" [isEnfoque]="enfoque" [origen]="origen" (clickEnfoque)="alternarEnfoque()">
+  <div class="cuerpo">
+    @if (!tarjetas.length) {
+      <app-estado-consola [cargando]="cargando" [error]="error" [vacio]="true" [icono]="icono"
+        mensajeVacio="STARTER.WIDGETS_CONSOLA.MODULOS_CONSOLA.NO_MODULES_IN_MENU"></app-estado-consola>
+    } @else {
+      <div class="rejilla">
+        @for (t of tarjetas; track t.id) {
+          <div class="tarjeta">
+            <button type="button" class="cabeza" (click)="abrirTarjeta(t)" [title]="t.titulo">
+              <span class="icono"><i [ngClass]="t.icono"></i></span>
+              <span class="nombre">{{ t.titulo }}</span>
+            </button>
+            @if (t.cifra) {
+              <div class="cifra">
+                <strong>{{ t.cifra }}</strong>
+                @if (t.leyenda) {
+                  <span class="lectura">{{ t.leyenda | translate }}</span>
+                }
+              </div>
+            }
+            @if (t.enlaces.length) {
+              <ul class="enlaces">
+                @for (e of t.enlaces; track e.id) {
+                  <li>
+                    <button type="button" class="enlace" (click)="abrir(e)" [title]="e.title">
+                      <i class="feather icon-chevron-right"></i>{{ e.title }}
+                    </button>
+                  </li>
+                }
+                @if (t.mas) {
+                  <li class="lectura">{{ 'STARTER.WIDGETS_CONSOLA.MODULOS_CONSOLA.MORE_SCREENS' | translate: { n: t.mas } }}</li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</app-widget-shell>

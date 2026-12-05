@@ -250,7 +250,7 @@ export class TicketsComponent implements OnInit {
     },
     {
       name: 'prioridad',
-      header: 'TICKETS.PRIORITY',
+      header: 'COMMON.PRIORITY',
       type: 'text'
     },
     {
@@ -330,12 +330,12 @@ export class TicketsComponent implements OnInit {
           ticket.color = ticket.colorPrioridad;
           ticket.captura = `${base_url}/upload/tickets/${ticket.capturaTicket}`;
           // CC-337: un código sin fila en el catálogo (p. ej. SIN_ASIGNAR del ticket de soporte, o un catálogo que aún no llega) deja el
-          // nombre vacío; antes `[0].nombre…` lanzaba y la lista entera quedaba vacía.
-          ticket.nomAplicacion = this.aplicaciones.find((x) => x.codigoAplicacion == ticket.codigoAplicacion)?.nombreAplicacion || '';
-          ticket.nomSuite = this.suites.find((x) => x.codigoSuite == ticket.codigoSuite)?.nombreSuite || '';
-          ticket.nomModulo = this.modulos.find((x) => x.codigoModulo == ticket.codigoModulo)?.nombreModulo || '';
-          ticket.nomSender = this.usuarios.find((x) => x.codigoUsuario == ticket.codigoUsuarioSender)?.nombreUsuario || '';
-          ticket.nomAsignado = this.usuarios.find((x) => x.codigoUsuario == ticket.codigoUsuarioAsignado)?.nombreUsuario || '';
+          // nombre en «—» (regla 12); antes `[0].nombre…` lanzaba y la lista entera quedaba vacía.
+          ticket.nomAplicacion = this.aplicaciones.find((x) => x.codigoAplicacion == ticket.codigoAplicacion)?.nombreAplicacion || '—';
+          ticket.nomSuite = this.suites.find((x) => x.codigoSuite == ticket.codigoSuite)?.nombreSuite || '—';
+          ticket.nomModulo = this.modulos.find((x) => x.codigoModulo == ticket.codigoModulo)?.nombreModulo || '—';
+          ticket.nomSender = this.usuarios.find((x) => x.codigoUsuario == ticket.codigoUsuarioSender)?.nombreUsuario || '—';
+          ticket.nomAsignado = this.usuarios.find((x) => x.codigoUsuario == ticket.codigoUsuarioAsignado)?.nombreUsuario || '—';
           return ticket as PTLTicketAPModel;
         });
         this.registros = transformedApps;

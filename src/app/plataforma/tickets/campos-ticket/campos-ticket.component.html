@@ -77,7 +77,7 @@
     </div>
     <div class="col-12" [class.col-md-6]="modo === 'admin'">
         <div class="form-group">
-            <label class="form-control-label" for="prioridad">{{ 'TICKETS.PRIORITY' | translate }}</label>
+            <label class="form-control-label" for="prioridad">{{ 'COMMON.PRIORITY' | translate }}</label>
             <select class="form-control form-select" name="prioridad" id="prioridad"
                 [ngClass]="{ 'is-invalid': !prioridad.valid && (prioridad.dirty || prioridad.touched || isSubmit) }"
                 #prioridad="ngModel" required [(ngModel)]="registro.prioridad" (ngModelChange)="onPrioridadChange()">

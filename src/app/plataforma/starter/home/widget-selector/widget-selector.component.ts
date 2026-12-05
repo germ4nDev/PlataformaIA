@@ -1,7 +1,7 @@
 import { TranslateModule } from '@ngx-translate/core';
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { WIDGET_MAP } from 'src/app/plataforma/starter/home/widget-registry';
+import { IWidgetRegistryDef, WIDGET_MAP } from 'src/app/plataforma/starter/home/widget-registry';
 
 @Component({
   selector: 'app-widget-selector',
@@ -12,13 +12,14 @@ import { WIDGET_MAP } from 'src/app/plataforma/starter/home/widget-registry';
 export class WidgetSelectorComponent implements OnInit {
   @Input() type: string = '';
   @Input() data: any = null;
+  /** Tablero del sistema (2026-12-03): widgets de una aplicación que usa esta pantalla. La app pasa su propio registro; el núcleo no la
+   *  importa (regla 26). Si el código no está ahí, se busca en el registro de la Plataforma. */
+  @Input() registro: { [key: string]: IWidgetRegistryDef } | null = null;
 
   public componenteVisual: any = null;
 
   ngOnInit() {
-    console.log('🏗️ Selector intentando pintar:', this.type);
-
-    const registro = WIDGET_MAP[this.type];
+    const registro = this.registro?.[this.type] || WIDGET_MAP[this.type];
 
     if (registro && registro.componente) {
       this.componenteVisual = registro.componente;
