@@ -19,7 +19,8 @@ export class WdgUsuariosComponent implements OnInit, OnDestroy {
   @Input() widgetConfig: any;
   @Input() isEnfoque: boolean = false;
 
-  public totalConectados: number = 0;
+  /** null = sin dato (sin permiso o sin respuesta): se pinta «—», nunca un 0 inventado (regla 12, CC-359). */
+  public totalConectados: number | null = null;
   public usuariosConectados: Array<any> = [];
   private sub!: Subscription;
 
@@ -33,11 +34,8 @@ export class WdgUsuariosComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.cargarEstadoInicial();
 
-    this.sub = this._socketManager.sesionesActualizadas$.subscribe((res: any) => {
-      if (res && res.sesiones) {
-        this.mapearDatos(res.total, res.sesiones);
-      }
-    });
+    // El aviso trae solo el total (CC-359): la lista se vuelve a pedir, y el API la entrega solo con ACT_SESIONES_VER
+    this.sub = this._socketManager.sesionesActualizadas$.subscribe(() => this.cargarEstadoInicial());
   }
 
   private cargarEstadoInicial() {
@@ -46,7 +44,8 @@ export class WdgUsuariosComponent implements OnInit, OnDestroy {
         const sesiones = res.data || res.sesiones || res;
         this.mapearDatos(sesiones.length, sesiones);
       },
-      error: (err) => console.warn('No se pudo cargar la lista inicial de usuarios', err)
+      // Sin ACT_SESIONES_VER el API responde 403: el widget no inventa un total; queda como estaba
+      error: () => {}
     });
   }
 

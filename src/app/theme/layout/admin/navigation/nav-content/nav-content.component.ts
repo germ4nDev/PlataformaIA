@@ -8,9 +8,7 @@ import {
     OnInit,
     Output,
     ViewChild,
-    DestroyRef,
-    ChangeDetectionStrategy,
-    inject
+    ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule, Location, LocationStrategy } from '@angular/common';
 import { GradientConfig } from 'src/app/app-config';
@@ -19,9 +17,8 @@ import { NavCollapseComponent } from './nav-collapse/nav-collapse.component';
 import { NavGroupComponent } from './nav-group/nav-group.component';
 import { NavItemComponent } from './nav-item/nav-item.component';
 import { NgScrollbarModule } from 'ngx-scrollbar';
-import { Observable, Subscription } from 'rxjs';
+import { Observable } from 'rxjs';
 import { NavigationItem } from 'src/app/theme/shared/_helpers/models/Navigation.model';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
     selector: 'app-nav-content',
@@ -43,11 +40,9 @@ export class NavContentComponent implements OnInit, AfterViewInit {
     wrapperWidth!: number;
     public mostrarChat: boolean = true;
     menuItems$!: Observable<NavigationItem[]>;
-    private menuSubscription: Subscription = new Subscription();
 
     @ViewChild('navbarContent', { static: false }) navbarContent!: ElementRef;
     @ViewChild('navbarWrapper', { static: false }) navbarWrapper!: ElementRef;
-    private destroyRef = inject(DestroyRef);
     constructor(
         private _navigationService: NavigationService,
         private location: Location,
@@ -58,16 +53,13 @@ export class NavContentComponent implements OnInit, AfterViewInit {
     ngOnInit(): void {
         this._navigationService.getNavigationItems();
         this.menuItems$ = this._navigationService.menuItems$;
-        this.menuItems$
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe((items) => {
-                console.log('Array de menú:', items);
-            });
         if (this.windowWidth < 992) {
             GradientConfig.layout = 'vertical';
             setTimeout(() => {
                 document.querySelector('.pcoded-navbar')?.classList.add('menupos-static');
-                (document.querySelector('#nav-ps-gradient-able') as HTMLElement).style.maxHeight = '100%';
+                // En pantallas sin el contenedor del menú lateral (inicio, suites) el elemento no existe
+                const contenedorMenu = document.querySelector<HTMLElement>('#nav-ps-gradient-able');
+                if (contenedorMenu) contenedorMenu.style.maxHeight = '100%';
             }, 500);
         }
     }

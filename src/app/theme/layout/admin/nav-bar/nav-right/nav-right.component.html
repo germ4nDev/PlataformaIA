@@ -1,6 +1,6 @@
 <div class="navbar d-flex justify-content-between align-items-center px-3 py-2">
-  <ul class="navbar-nav d-flex align-items-center gap-3 flex-row ms-auto">
-    <li>
+    <ul class="navbar-nav d-flex align-items-center gap-3 flex-row ms-auto">
+        <!-- <li>
       <div class="dropdown icon-style" ngbDropdown placement="auto">
         <a ngbDropdownToggle href="javascript:" class="icono-tema">
           <i class="icon feather icon-bell icon-lg icon-style" [title]="'LAYOUT.ADMIN.NAV_BAR.NAV_RIGHT.NOTIFICATION' | translate"></i>
@@ -89,70 +89,58 @@
           <span class="badge bg-success"><span class="sr-only"></span></span>
         </a>
       </div>
-    </li>
-    <li>
-      <i
-        class="icon feather icon-monitor icon-lg icon-style"
-        title="{{ 'COMMON.SUBSCRIBERS' | translate }}"
-        (click)="suscriptorsScreen()"
-        style="cursor: pointer"
-      ></i>
-    </li>
-    <li>
-      <i
-        class="icon feather icon-grid icon-lg icon-style"
-        title="{{ 'LAYOUT.ADMIN.NAV_BAR.NAV_RIGHT.APPLICATIONS' | translate }}"
-        (click)="aplicacionesScreen()"
-        style="cursor: pointer"
-      ></i>
-    </li>
-    <li>
-      <i
-        class="icon feather icon-home icon-lg icon-style"
-        title="{{ 'LAYOUT.ADMIN.NAV_BAR.NAV_RIGHT.SUITES' | translate }}"
-        (click)="suitesScreen()"
-        style="cursor: pointer"
-      ></i>
-    </li>
-    <li>
+    </li> -->
+        <li>
+            <i class="icon feather icon-monitor icon-lg icon-style" title="{{ 'COMMON.SUBSCRIBERS' | translate }}"
+                (click)="suscriptorsScreen()" style="cursor: pointer"></i>
+        </li>
+        @if (isLsAplicaciones) {
+        <li>
+            <i class="icon feather icon-grid icon-lg icon-style"
+                title="{{ 'LAYOUT.ADMIN.NAV_BAR.NAV_RIGHT.APPLICATIONS' | translate }}" (click)="aplicacionesScreen()"
+                style="cursor: pointer"></i>
+        </li>
+        }
+        <li>
+            <i class="icon feather icon-home icon-lg icon-style"
+                title="{{ 'LAYOUT.ADMIN.NAV_BAR.NAV_RIGHT.SUITES' | translate }}" (click)="suitesScreen()"
+                style="cursor: pointer"></i>
+        </li>
+        <!-- <li>
       <i
         class="icon feather icon-help-circle icon-lg icon-style"
         title="{{ 'COMMON.HELP' | translate }}"
         (click)="helpsClick()"
         style="cursor: pointer"
       ></i>
-    </li>
-    <li>
-      <app-language-selector></app-language-selector>
-    </li>
-    <li>
-      <app-profile-drp></app-profile-drp>
-    </li>
-  </ul>
-  @if (visibleUserList && !gradientConfig.isRtlLayout) {
+    </li> -->
+        <li>
+            <app-language-selector></app-language-selector>
+        </li>
+        <li>
+            <app-profile-drp></app-profile-drp>
+        </li>
+    </ul>
+    @if (visibleUserList && !gradientConfig.isRtlLayout) {
     <section class="header-user-list" [ngClass]="{ open: visibleUserList }" [@slideInOutLeft]>
-      <app-chat-user-list
-        (ChatToggle)="onChatToggle($event)"
-        (ChatCollapse)="visibleUserList = !visibleUserList; chatMessage = false"
-      ></app-chat-user-list>
+        <app-chat-user-list (ChatToggle)="onChatToggle($event)"
+            (ChatCollapse)="visibleUserList = !visibleUserList; chatMessage = false"></app-chat-user-list>
     </section>
-  }
-  @if (chatMessage && !gradientConfig.isRtlLayout) {
+    }
+    @if (chatMessage && !gradientConfig.isRtlLayout) {
     <section class="header-chat" [ngClass]="{ open: chatMessage }" [@slideInOutLeft]>
-      <app-chat-msg (ChatToggle)="chatMessage = !chatMessage" [friendId]="friendId"></app-chat-msg>
+        <app-chat-msg (ChatToggle)="chatMessage = !chatMessage" [friendId]="friendId"></app-chat-msg>
     </section>
-  }
-  @if (visibleUserList && gradientConfig.isRtlLayout) {
+    }
+    @if (visibleUserList && gradientConfig.isRtlLayout) {
     <section class="header-user-list" [ngClass]="{ open: visibleUserList }" [@slideInOutRight]>
-      <app-chat-user-list
-        (ChatToggle)="onChatToggle($event)"
-        (ChatCollapse)="visibleUserList = !visibleUserList; chatMessage = false"
-      ></app-chat-user-list>
+        <app-chat-user-list (ChatToggle)="onChatToggle($event)"
+            (ChatCollapse)="visibleUserList = !visibleUserList; chatMessage = false"></app-chat-user-list>
     </section>
-  }
-  @if (chatMessage && gradientConfig.isRtlLayout) {
+    }
+    @if (chatMessage && gradientConfig.isRtlLayout) {
     <section class="header-chat" [ngClass]="{ open: chatMessage }" [@slideInOutRight]>
-      <app-chat-msg (ChatToggle)="chatMessage = !chatMessage" [friendId]="friendId"></app-chat-msg>
+        <app-chat-msg (ChatToggle)="chatMessage = !chatMessage" [friendId]="friendId"></app-chat-msg>
     </section>
-  }
+    }
 </div>

@@ -118,10 +118,12 @@ export class NavigationService implements OnInit, OnDestroy {
     private getAplicacionSuiteItems(todosLosModulos: any[]): NavigationItem[] {
         const modulos: any[] = [];
 
+        // Módulo de paquete sin datos del maestro (borrado o sesión guardada antes del CC-366): se salta en vez de romper el menú
         todosLosModulos.forEach((mod: any) => {
-            modulos.push(mod.modulo)
-            mod.submodulos.forEach((sub: any) => {
-                modulos.push(sub)
+            if (!mod?.modulo) return;
+            modulos.push(mod.modulo);
+            (mod.submodulos || []).forEach((sub: any) => {
+                if (sub) modulos.push(sub);
             });
         });
 

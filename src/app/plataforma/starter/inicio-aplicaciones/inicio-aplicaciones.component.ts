@@ -152,7 +152,9 @@ export class InicioAplicacionesComponent implements OnInit, OnDestroy {
               mod.submodulos = modSubs;
             });
 
-            aplicacion.modulos = modsApp;
+            // Un módulo del paquete que ya no está en el maestro (borrado en Aplicaciones › Módulos) no entra al menú: sin sus datos
+            // el menú lateral rompía al leer codigoPadre (CC-366)
+            aplicacion.modulos = modsApp.filter((mod) => !!mod.modulo);
             apps.push(aplicacion);
           }
         }

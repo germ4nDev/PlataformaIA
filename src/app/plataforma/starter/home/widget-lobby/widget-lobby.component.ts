@@ -9,10 +9,11 @@
       La app que traduce los nombres de sus widgets pasa [textoWidget] (el núcleo no importa las apps, regla 26).
 */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, Input, OnChanges, Output, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
-import { LocalStorageService, UploadFilesService } from 'src/app/theme/shared/service';
+import { LocalStorageService, ThemeService, UploadFilesService } from 'src/app/theme/shared/service';
 
 /** Un widget del catálogo con su estado en el tablero; `original` es la fila del maestro tal como llegó. */
 interface WidgetCatalogo {
@@ -59,12 +60,28 @@ export class WidgetLobbyComponent implements OnChanges {
     public categorias: string[] = [];
     public tabActiva = '';
     private readonly suscriptor: string;
+    /** Tema vigente: escoge la imagen clara u oscura de cada widget. */
+    private oscuro = false;
 
     constructor(
         private readonly _localStorageService: LocalStorageService,
-        private readonly _uploadService: UploadFilesService
+        private readonly _uploadService: UploadFilesService,
+        private readonly _themeService: ThemeService
     ) {
         this.suscriptor = this._localStorageService.getSuscriptorPlataformaLocalStorage();
+        this.oscuro = this._themeService.isDarkThemeEnabled();
+        // Al cambiar de tema con el catálogo abierto cambian solo las imágenes; las casillas quedan como están (CC-370)
+        this._themeService.isDarkTheme$.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe((oscuro) => {
+            if (oscuro === this.oscuro) return;
+            this.oscuro = oscuro;
+            this.widgets.forEach((w) => (w.imagen = this.imagenDe(w.original)));
+        });
+    }
+
+    /** Imagen del widget en el tema vigente; si falta la de ese tema, la del otro; si no hay ninguna, la de por defecto. */
+    private imagenDe(w: any): string {
+        const archivo = this.oscuro ? w.imagenWidget_dark || w.imagenWidget_light : w.imagenWidget_light || w.imagenWidget_dark;
+        return (archivo && this._uploadService.getFilePath(this.suscriptor, 'widgets', archivo)) || 'assets/images/widget-default.png';
     }
 
     ngOnChanges(): void {
@@ -73,7 +90,6 @@ export class WidgetLobbyComponent implements OnChanges {
 
     /** Widgets activos de la pestaña abierta (la pestaña viene en codigoPestana) con su casilla según el tablero. */
     procesarWidgets(): void {
-        const oscuro = !!this._localStorageService.getThemeSettings()?.isDarkTheme;
         const enTablero = new Set(
             (this.layoutActual || [])
                 .filter((l) => siNoViene(l.pestana, l.pestana === this.pestanaActual) && siNoViene(l.visible, esVerdadero(l.visible)))
@@ -81,18 +97,15 @@ export class WidgetLobbyComponent implements OnChanges {
         );
         this.widgets = (this.widgetsMaster || [])
             .filter((w) => (w.codigoPestana || w.pestana) === this.pestanaActual && (esVerdadero(w.estadoWidget) || w.estado === 1))
-            .map((w) => {
-                const archivo = oscuro ? w.imagenWidget_dark || w.imagenWidget_light : w.imagenWidget_light || w.imagenWidget_dark;
-                return {
-                    codigoWidget: w.codigoWidget,
-                    nombreWidget: w.nombreWidget || w.codigoWidget,
-                    descripcionWidget: w.descripcionWidget || '',
-                    categoria: String(w.nombreTipo || w.codigoTipo || 'WIDGETS').toUpperCase().trim(),
-                    imagen: (archivo && this._uploadService.getFilePath(this.suscriptor, 'widgets', archivo)) || 'assets/images/widget-default.png',
-                    activo: enTablero.has(w.codigoWidget),
-                    original: w
-                };
-            });
+            .map((w) => ({
+                codigoWidget: w.codigoWidget,
+                nombreWidget: w.nombreWidget || w.codigoWidget,
+                descripcionWidget: w.descripcionWidget || '',
+                categoria: String(w.nombreTipo || w.codigoTipo || 'WIDGETS').toUpperCase().trim(),
+                imagen: this.imagenDe(w),
+                activo: enTablero.has(w.codigoWidget),
+                original: w
+            }));
         this.categorias = [...new Set(this.widgets.map((w) => w.categoria))];
         if (!this.categorias.includes(this.tabActiva)) this.tabActiva = this.categorias[0] || '';
     }

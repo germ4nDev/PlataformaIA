@@ -19,7 +19,7 @@
       class="flex-grow-1 d-flex flex-column justify-content-center align-items-center w-100 h-100 pb-2 animate__animated animate__fadeIn"
     >
       <h1 class="valor-contador text-white fw-bold mb-0" style="font-size: 3.5rem; letter-spacing: -2px">
-        {{ totalConectados }}
+        {{ totalConectados ?? '—' }}
       </h1>
       <span class="text-muted text-uppercase mt-1" style="font-size: 0.65rem; letter-spacing: 1px">{{
         'STARTER.HOME.WIDGETS.WDG_USUARIOS.ACTIVE_NOW' | translate
@@ -65,7 +65,7 @@
           'STARTER.HOME.WIDGETS.WDG_USUARIOS.REAL_TIME_AUDIT_ACTIVE_SESSIONS_NAVIGATION' | translate
         }}</p>
         <span class="badge bg-success bg-opacity-10 text-success border border-success px-3 py-2 rounded-pill">
-          {{ 'STARTER.HOME.WIDGETS.WDG_USUARIOS.TOTAL_ACTIVE_P0' | translate: { p0: totalConectados } }}
+          {{ 'STARTER.HOME.WIDGETS.WDG_USUARIOS.TOTAL_ACTIVE_P0' | translate: { p0: totalConectados ?? '—' } }}
         </span>
       </div>
       <div class="table-responsive">

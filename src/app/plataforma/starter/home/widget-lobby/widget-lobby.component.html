@@ -62,12 +62,15 @@
                 </div>
                 <div class="widget-info-footer">
                   <h6 class="mb-1 text-truncate fw-bold" [title]="nombre(widget)">{{ nombre(widget) }}</h6>
-                  <span class="widget-code-badge mb-1 d-inline-block">{{ widget.codigoWidget }}</span>
+                  <!-- Acordeón: la descripción se despliega entre el nombre y el código solo con el mouse encima (CC-371) -->
                   <div class="desc-container">
-                    <p class="desc-texto mb-0 small">
-                      {{ descripcion(widget) || ('COMMON.ENABLE_WIDGET_SEE_ITS_METRICS' | translate) }}
-                    </p>
+                    <div class="desc-panel">
+                      <p class="desc-texto mb-0">
+                        {{ descripcion(widget) || ('COMMON.ENABLE_WIDGET_SEE_ITS_METRICS' | translate) }}
+                      </p>
+                    </div>
                   </div>
+                  <span class="widget-code-badge mt-1 d-inline-block">{{ widget.codigoWidget }}</span>
                 </div>
               </div>
             </div>

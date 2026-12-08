@@ -396,7 +396,7 @@ export class WidgetsComponent implements OnInit, OnDestroy {
           text: this.translate.instant('COMMON.WIDGET_BECOMES_INACTIVE_LEAVES_DASHBOARDS_USERS'),
           icon: 'warning',
           showCancelButton: true,
-          confirmButtonText: this.translate.instant('UTILIDADES.WIDGETS.RETIRE'), // retira (inactiva), no borra (CC-114)
+          confirmButtonText: this.translate.instant('COMMON.RETIRE'), // retira (inactiva), no borra (CC-114)
           cancelButtonText: this.translate.instant('COMMON.CANCEL')
         }).then((result) => {
           if (result.isConfirmed) {
@@ -495,7 +495,7 @@ export class WidgetsComponent implements OnInit, OnDestroy {
       text: this.translate.instant('COMMON.WIDGET_BECOMES_INACTIVE_LEAVES_DASHBOARDS_USERS'),
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: this.translate.instant('UTILIDADES.WIDGETS.RETIRE'), // retira (inactiva), no borra (CC-114)
+      confirmButtonText: this.translate.instant('COMMON.RETIRE'), // retira (inactiva), no borra (CC-114)
       cancelButtonText: this.translate.instant('COMMON.CANCEL')
     }).then((result) => {
       if (result.isConfirmed) {

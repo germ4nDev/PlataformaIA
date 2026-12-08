@@ -343,7 +343,11 @@ export class TableroAdministracionComponent implements OnInit, OnDestroy {
             .filter((item: any) => item.codigoWidget && item.pestana === pestana);
     }
 
-    /** Solo los widgets de la suite abierta, visibles y en orden de lectura (fila y luego columna). */
+    /**
+     * Los widgets visibles de la pestaña, en orden de lectura (fila y luego columna). CC-377: ya no se filtra por la suite del menú; la
+     * pestaña ya delimita lo que se ve (cada pestaña es de una sola suite) y, al llegar por enlace o al recargar con otra suite abierta,
+     * el tablero salía vacío.
+     */
     renderizarLayout(layoutCrudo: any[]): void {
         this.cargando = true;
         this.dashboard = [];
@@ -351,9 +355,7 @@ export class TableroAdministracionComponent implements OnInit, OnDestroy {
         this.refrescarOpciones();
         this.cdr.detectChanges();
 
-        const suite = this._localStorage.getNavSettingsLocalStorage()?.suite || null;
         const base = layoutCrudo
-            .filter((x) => x.codigoSuite == suite?.codigoSuite)
             .filter(esVisible)
             .sort((a, b) => (a.y === b.y ? a.x - b.x : a.y - b.y));
 
@@ -396,11 +398,8 @@ export class TableroAdministracionComponent implements OnInit, OnDestroy {
                 });
             }
         }
-        // Lo mismo que pinta renderizarLayout: la suite abierta y solo los visibles (CC-353)
-        const suite = this._localStorage.getNavSettingsLocalStorage()?.suite || null;
-        this.dashboard = this.armarDashboardPorPestana(this.pestanaActiva)
-            .filter((x) => x.codigoSuite == suite?.codigoSuite)
-            .filter(esVisible);
+        // Lo mismo que pinta renderizarLayout: los visibles de la pestaña (CC-353; CC-377 sin filtro por la suite del menú)
+        this.dashboard = this.armarDashboardPorPestana(this.pestanaActiva).filter(esVisible);
         this.refrescarOpciones();
         this.cdr.detectChanges();
         this.sincronizarLayoutEnSesion();

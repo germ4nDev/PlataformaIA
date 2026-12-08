@@ -3,11 +3,10 @@
 */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpContext, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
 import { catchError, map, throwError } from 'rxjs';
 import { LocalStorageService } from './local-storage.service';
-import { SKIP_TOKEN_INTERCEPTOR } from '../_helpers/http-context-keys';
 import { UploadParams } from '../_helpers/models/UploadParams.model';
 
 const base_url = environment.apiUrl;
@@ -22,21 +21,16 @@ export class UploadFilesService {
     ) { }
 
     uploadUserPhoto(file: File, objUpload: UploadParams) {
-        const context = new HttpContext().set(SKIP_TOKEN_INTERCEPTOR, true);
+        // Pasa por el interceptor como cualquier petición: pone x-token y x-sesion-id. Antes saltaba el interceptor y solo mandaba
+        // x-token; la ruta exige validarSesion, respondía 401 y la web cerraba la sesión al cambiar cualquier imagen (CC-366)
         const userLog = this._localStorageService.getCurrentUserLocalStorage();
         const usu = userLog.usuario.codigoUsuario;
         const formData = new FormData();
         formData.append('file', file);
 
-        console.log('********** subir imagen', formData);
-
-        const headers = new HttpHeaders({
-            'x-token': this._localStorageService.getTokenLocalStorage()
-        });
-
         const url = `${base_url}/upload/${objUpload.susc}/${objUpload.tipo}/${usu}`;
 
-        return this.http.post(url, formData, { context, headers }).pipe(
+        return this.http.post(url, formData).pipe(
             map((resp: any) => {
                 console.log('respuesta upload', resp);
                 return {

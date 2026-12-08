@@ -2,7 +2,7 @@
     Author: German Valencia
     Pattern: PLATAFORMA Componente - Utilidades › Países (patrón de los módulos de administración, regla 19)
     Description: Países que usa la plataforma con su código ISO, moneda y datos regionales (indicativo, zona horaria, idioma). Listas de
-    precios los usa. Un país con listas de precios no se elimina: se inactiva.
+    precios los usa. Retirar un país lo inactiva (no se borra; las listas de precios lo conservan; CC-363).
 */
 import { Component, EventEmitter, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -108,20 +108,21 @@ export class PaisesComponent implements OnInit {
 
   eliminar(codigo: string): void {
     Swal.fire({
-      title: this.translate.instant('UTILIDADES.PAISES.DELETE_COUNTRY'),
-      text: this.translate.instant('UTILIDADES.PAISES.COUNTRY_WITH_PRICE_LISTS_CANNOT_BE_DELETED'),
+      // Retirar = inactivar, nunca borrar (patrón de administración; CC-363)
+      title: this.translate.instant('UTILIDADES.PAISES.RETIRE_COUNTRY'),
+      text: this.translate.instant('UTILIDADES.PAISES.COUNTRY_BECOMES_INACTIVE_PRICE_LISTS_KEEP'),
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: this.translate.instant('COMMON.YES'),
+      confirmButtonText: this.translate.instant('COMMON.RETIRE'),
       cancelButtonText: this.translate.instant('COMMON.CANCEL')
     }).then((r) => {
       if (!r.isConfirmed) return;
       this.paises.eliminar(codigo).subscribe({
         next: () => {
-          this.avisos.getAlertConfirmSuccess(traducir('UTILIDADES.PAISES.COUNTRY_DELETED'));
+          this.avisos.getAlertConfirmSuccess(traducir('UTILIDADES.PAISES.COUNTRY_RETIRED'));
           this.cargar();
         },
-        error: (e) => this.avisos.getAlertError(e?.error?.msg || traducir('UTILIDADES.PAISES.COULD_NOT_DELETE_COUNTRY'))
+        error: (e) => this.avisos.getAlertError(e?.error?.msg || traducir('UTILIDADES.PAISES.COULD_NOT_RETIRE_COUNTRY'))
       });
     });
   }
